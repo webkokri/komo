@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Txt } from '../cms/fields.jsx';
 import { mediaUrl } from '../cms/api.js';
 import { useCms } from '../cms/store.jsx';
+import { sized } from '../cms/images.js';
 
 export default function Logo({ showSub = true }) {
   const { get } = useCms();
@@ -11,7 +12,7 @@ export default function Logo({ showSub = true }) {
   if (image) {
     return (
       <span className="logo">
-        <img className="logo__img" src={mediaUrl(image)} alt={word || 'Logo'} />
+        <img className="logo__img" src={sized(mediaUrl(image), 360)} alt={word || 'Logo'} />
       </span>
     );
   }

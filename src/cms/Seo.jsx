@@ -87,6 +87,25 @@ const gtmBody = (id) => `<noscript><iframe src="https://www.googletagmanager.com
 const pixel = (id) => `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${id}');fbq('track','PageView');</script>`;
 const SAFE_ID = /^[A-Za-z0-9_-]{4,40}$/;
 
+/** Runs `fn` at the visitor's first touch, click, key or scroll, or a few seconds after the page has loaded. */
+function afterPageSettles(fn) {
+  const events = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
+  let timer = 0;
+  let done = false;
+  const stop = () => {
+    done = true;
+    clearTimeout(timer);
+    events.forEach((e) => window.removeEventListener(e, run));
+    window.removeEventListener('load', arm);
+  };
+  function run() { if (done) return; stop(); setTimeout(fn, 0); }
+  function arm() { timer = setTimeout(run, 3500); }
+  events.forEach((e) => window.addEventListener(e, run, { passive: true }));
+  if (document.readyState === 'complete') arm();
+  else window.addEventListener('load', arm);
+  return stop;
+}
+
 /** Site-wide tracking IDs and the head / body / footer / CSS / JS boxes (set by admins). Not run inside the editor. */
 export function CodeInjection() {
   const { get, editing } = useCms();
@@ -99,18 +118,20 @@ export function CodeInjection() {
     if (editing) return undefined;
     const c = code || {};
     const made = [];
-    if (SAFE_ID.test(c.gaId || '')) made.push(...insert(gtag(c.gaId), 'head', 'code'));
-    if (SAFE_ID.test(c.gtmId || '')) {
-      made.push(...insert(gtmHead(c.gtmId), 'head', 'code'));
-      made.push(...insert(gtmBody(c.gtmId), 'start', 'code'));
-    }
-    if (/^\d{5,20}$/.test(c.pixelId || '')) made.push(...insert(pixel(c.pixelId), 'head', 'code'));
+    const cancelTracking = afterPageSettles(() => {
+      if (SAFE_ID.test(c.gaId || '')) made.push(...insert(gtag(c.gaId), 'head', 'code'));
+      if (SAFE_ID.test(c.gtmId || '')) {
+        made.push(...insert(gtmHead(c.gtmId), 'head', 'code'));
+        made.push(...insert(gtmBody(c.gtmId), 'start', 'code'));
+      }
+      if (/^\d{5,20}$/.test(c.pixelId || '')) made.push(...insert(pixel(c.pixelId), 'head', 'code'));
+    });
     if (c.css) { const st = document.createElement('style'); st.setAttribute(MARK, 'code'); st.textContent = c.css; document.head.appendChild(st); made.push(st); }
     if (c.head) made.push(...insert(c.head, 'head', 'code'));
     if (c.bodyStart) made.push(...insert(c.bodyStart, 'start', 'code'));
     if (c.footer) made.push(...insert(c.footer, 'end', 'code'));
     if (c.js) made.push(...insert(`<script>${c.js}</script>`, 'end', 'code'));
-    return () => made.forEach((n) => n.remove());
+    return () => { cancelTracking(); made.forEach((n) => n.remove()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, editing]);
 

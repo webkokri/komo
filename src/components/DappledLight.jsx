@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 // Soft spots of light that drift and breathe — the "komorebi" motif.
 const DEFAULT_SPOTS = [
   { cx: 300, cy: 80, r: 46, o: 0.28 },
@@ -12,24 +10,24 @@ const DEFAULT_SPOTS = [
 ];
 
 export default function DappledLight({ spots = DEFAULT_SPOTS, viewBox = '0 0 400 400' }) {
+  const [, , vw, vh] = viewBox.split(' ').map(Number);
   return (
-    <svg className="dapple" viewBox={viewBox} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <div className="dapple" aria-hidden="true">
       {spots.map((s, i) => (
-        <motion.circle
+        <span
           key={i}
-          cx={s.cx}
-          cy={s.cy}
-          r={s.r}
-          fill="var(--sun)"
-          initial={{ opacity: 0, cx: s.cx, cy: s.cy }}
-          animate={{
-            opacity: [s.o, s.o * 1.9, s.o],
-            cx: [s.cx, s.cx + (i % 2 ? 12 : -12), s.cx],
-            cy: [s.cy, s.cy + (i % 3 ? -8 : 8), s.cy],
+          style={{
+            left: `${(s.cx / vw) * 100}%`,
+            top: `${(s.cy / vh) * 100}%`,
+            width: `${((s.r * 2) / vw) * 100}%`,
+            '--o': s.o,
+            '--x': `${i % 2 ? 12 : -12}px`,
+            '--y': `${i % 3 ? -8 : 8}px`,
+            animationDuration: `${6 + i * 1.3}s`,
+            animationDelay: `${i * 0.4}s`,
           }}
-          transition={{ duration: 6 + i * 1.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.4 }}
         />
       ))}
-    </svg>
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { V } from './Flora.jsx';
 import { Lnk, Txt } from '../cms/fields.jsx';
 import { useCms } from '../cms/store.jsx';
 import { Stagger, Item } from './motion.jsx';
@@ -37,7 +38,7 @@ function Vine() {
         {VINE.map((l) => (
           <g key={l.i} transform={`translate(${l.x.toFixed(1)} ${l.y.toFixed(1)}) rotate(${l.rot.toFixed(1)})`}>
             <motion.g style={{ transformBox: 'view-box', transformOrigin: '0px 0px' }} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true, margin: '-40px' }} transition={{ type: 'spring', stiffness: 120, damping: 12, delay: 0.4 + l.i * 0.12 }}>
-              <image href={`/decor/leaf-${l.kind}.png?v=11`} x={-l.size / 2} y={-l.size + 4} width={l.size} height={l.size} preserveAspectRatio="xMidYMax meet" />
+              <image href={`/decor/leaf-${l.kind}.png?v=${V}`} x={-l.size / 2} y={-l.size + 4} width={l.size} height={l.size} preserveAspectRatio="xMidYMax meet" />
             </motion.g>
           </g>
         ))}

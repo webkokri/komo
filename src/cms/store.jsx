@@ -13,6 +13,10 @@ export const pathFor = (slug) => (slug === 'home' ? '/' : `/${slug}`);
 const HISTORY_LIMIT = 100;
 const json = (doc) => JSON.stringify(doc ?? null);
 
+// scripts/prerender.mjs writes the published pages into the HTML, so the first screen does not wait for the API.
+const BUILT_IN = (typeof window !== 'undefined' && window.__KMB_DATA__?.docs) || {};
+const builtInJson = () => Object.fromEntries(Object.entries(BUILT_IN).map(([k, v]) => [k, json(v)]));
+
 export function CmsProvider({ children }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -20,18 +24,21 @@ export function CmsProvider({ children }) {
 
   const [user, setUser] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
-  const [docs, setDocs] = useState({});
+  const [docs, setDocs] = useState(() => ({ ...BUILT_IN }));
   const [missing, setMissing] = useState({}); // slugs known to have no page
   const [editing, setEditingState] = useState(false);
   const [ui, setUi] = useState({ tab: 'page', selected: null, group: null, media: null, adding: null });
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
   // Baselines used to work out what is unsaved / unpublished.
-  const [saved, setSaved] = useState({});
-  const [published, setPublished] = useState({});
+  const [saved, setSaved] = useState(builtInJson);
+  const [published, setPublished] = useState(builtInJson);
 
   const docsRef = useRef(docs);
   docsRef.current = docs;
+  const savedRef = useRef(saved);
+  savedRef.current = saved;
+  const fetched = useRef({}); // slug -> who it was last fetched as, so each page is refreshed once per visit
   const undoStack = useRef([]);
   const redoStack = useRef([]);
   const lastEdit = useRef({ key: null, at: 0 });
@@ -49,6 +56,7 @@ export function CmsProvider({ children }) {
 
   const signIn = useCallback(async (email, password) => {
     const u = await api.login(email, password);
+    fetched.current = {};
     setDocs({});
     setSaved({});
     setPublished({});
@@ -58,6 +66,7 @@ export function CmsProvider({ children }) {
 
   const signOut = useCallback(async () => {
     await api.logout().catch(() => {});
+    fetched.current = {};
     setUser(null);
     setEditingState(false);
     setDocs({});
@@ -68,9 +77,11 @@ export function CmsProvider({ children }) {
   }, []);
 
   // ---- Loading ---------------------------------------------------------------------------
+  // Pages built into the HTML are shown at once, then checked against the API in the background and only replaced if
+  // something was published since the build. Visitors never wait for the session check.
   useEffect(() => {
-    if (!sessionReady) return undefined;
-    const wanted = [...new Set([slug, '_global', '404'])].filter((s) => !(s in docsRef.current) && !missing[s]);
+    const as = user ? 'editor' : 'visitor';
+    const wanted = [...new Set([slug, '_global', '404'])].filter((s) => fetched.current[s] !== as && !missing[s]);
     if (!wanted.length) return undefined;
     let cancelled = false;
 
@@ -80,31 +91,41 @@ export function CmsProvider({ children }) {
       const nextSaved = {};
       const nextPublished = {};
       const nextMissing = {};
+      const gone = [];
       for (const s of wanted) {
+        fetched.current[s] = as;
+        const current = docsRef.current[s];
+        if (current && json(current) !== savedRef.current[s]) continue; // never overwrite unsaved edits
         const entry = remote[s];
         const fallback = DEFAULTS[s] ?? null;
         const live = entry?.published ?? fallback;
         const working = (user && entry?.draft) || live;
-        if (!working) { nextMissing[s] = true; continue; }
-        nextDocs[s] = working;
+        if (!working) { nextMissing[s] = true; if (current) gone.push(s); continue; }
+        if (json(working) !== json(current)) nextDocs[s] = working;
         nextPublished[s] = json(live);
         nextSaved[s] = json(entry?.draft && user ? entry.draft : live);
       }
-      setDocs((d) => ({ ...d, ...nextDocs }));
+      setDocs((d) => {
+        if (!gone.length && !Object.keys(nextDocs).length) return d;
+        const next = { ...d, ...nextDocs };
+        for (const s of gone) delete next[s];
+        return next;
+      });
       setSaved((d) => ({ ...d, ...nextSaved }));
       setPublished((d) => ({ ...d, ...nextPublished }));
       setMissing((m) => ({ ...m, ...nextMissing }));
     }).catch(() => {
       if (cancelled) return;
-      // API unreachable: fall back to the built-in content so the site still renders.
+      // API unreachable: keep what is on screen, and use the built-in defaults for anything still empty.
       const nextDocs = {};
-      for (const s of wanted) if (DEFAULTS[s]) nextDocs[s] = DEFAULTS[s];
+      for (const s of wanted) if (DEFAULTS[s] && !docsRef.current[s]) nextDocs[s] = DEFAULTS[s];
+      const asJson = Object.fromEntries(Object.entries(nextDocs).map(([k, v]) => [k, json(v)]));
       setDocs((d) => ({ ...nextDocs, ...d }));
-      setSaved((d) => ({ ...Object.fromEntries(Object.entries(nextDocs).map(([k, v]) => [k, json(v)])), ...d }));
-      setPublished((d) => ({ ...Object.fromEntries(Object.entries(nextDocs).map(([k, v]) => [k, json(v)])), ...d }));
+      setSaved((d) => ({ ...asJson, ...d }));
+      setPublished((d) => ({ ...asJson, ...d }));
     });
     return () => { cancelled = true; };
-  }, [slug, sessionReady, user, missing]);
+  }, [slug, user, missing]);
 
   // ---- Reading & writing the document tree -------------------------------------------------
   const pageKey = !docs[slug] && missing[slug] ? '404' : slug;
@@ -312,7 +333,7 @@ export function CmsProvider({ children }) {
     user, sessionReady, signIn, signOut,
     slug, doc, notFound, sections, loading: !doc && !(missing[slug] && missing['404']),
     docs, get, set, update, resolve,
-    editing: editing && !!user, setEditing,
+    editing: editing && !!user && fetched.current[slug] !== 'visitor' && (fetched.current[slug] === 'editor' || !BUILT_IN[slug]), setEditing,
     ui, select, openAdd, closeAdd, selectGlobal, setTab, openMedia, closeMedia, pageKey,
     addSection, moveSection, removeSection, duplicateSection, toggleSection,
     undo, redo, canUndo: undoStack.current.length > 0, canRedo: redoStack.current.length > 0,

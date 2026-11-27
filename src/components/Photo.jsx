@@ -3,6 +3,8 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { useTheme } from '../cms/theme.jsx';
 import DecorFrame from './DecorFrame.jsx';
 import PictureFrame from './PictureFrame.jsx';
+import useLite from './useLite.js';
+import { responsive, SIZES } from '../cms/images.js';
 
 /**
  * Image slot with a curtain-style reveal on scroll.
@@ -19,9 +21,11 @@ export default function Photo({
   style,
   onEdit,
   frame = 'line',
+  sizes = SIZES.half,
   children,
 }) {
   const corp = useTheme() === 'corporate';
+  const lite = useLite();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const shift = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
@@ -31,10 +35,12 @@ export default function Photo({
       ref={ref}
       className={`photo ${toneClass} ${frame === 'arch' ? 'photo--arch' : ''} ${frame === 'gallery' ? 'photo--gallery' : ''} ${className}`}
       style={{ height, ...style }}
-      initial={{ clipPath: corp ? 'inset(0% 100% 0% 0%)' : 'inset(100% 0% 0% 0%)' }}
-      whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+      // Hidden with opacity until it is scrolled to, not with a clip: a fully clipped element is never reported as
+      // "in view" by some browsers (phones in particular), so the photo would stay invisible.
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1, clipPath: [corp ? 'inset(0% 100% 0% 0%)' : 'inset(100% 0% 0% 0%)', 'inset(0% 0% 0% 0%)'] }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: corp ? 0.9 : 1.1, ease: [0.77, 0, 0.18, 1] }}
+      transition={{ opacity: { duration: 0.01 }, clipPath: { duration: corp ? 0.9 : 1.1, ease: [0.77, 0, 0.18, 1] } }}
     >
       <motion.div
         className="photo__media"
@@ -43,7 +49,7 @@ export default function Photo({
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
       >
-        {src ? <motion.img src={src} alt={alt} loading="lazy" decoding="async" style={{ y: onEdit ? 0 : shift, scale: onEdit ? 1 : 1.12 }} /> : null}
+        {src ? <motion.img {...responsive(src, sizes)} alt={alt} loading="lazy" decoding="async" style={{ y: onEdit || lite ? 0 : shift, scale: onEdit || lite ? 1 : 1.12 }} /> : null}
         {children}
       </motion.div>
       {src && frame === 'gallery' ? <PictureFrame /> : null}

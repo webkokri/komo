@@ -258,7 +258,9 @@ html.lenis, html.lenis body { height: auto; }
   color: var(--ink-soft); background: var(--paper); padding: 6px 12px; border-radius: 999px;
 }
 .photo--dark .photo__label { color: var(--ink); }
-.dapple { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dapple { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.dapple span { position: absolute; aspect-ratio: 1; margin: 0; border-radius: 50%; background: var(--sun); opacity: 0; transform: translate(-50%, -50%); animation: dapple ease-in-out infinite; }
+@keyframes dapple { 0%, 100% { opacity: var(--o); transform: translate(-50%, -50%); } 50% { opacity: calc(var(--o) * 1.9); transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))); } }
 
 /* ---------- Cards ---------- */
 .service-card { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--ink); padding-top: 24px; position: relative; }
@@ -715,3 +717,19 @@ body { background: radial-gradient(900px 520px at 100% -8%, rgba(212, 175, 55, .
 .perf-lite .flora__layer, .perf-lite .pframe__arc, .perf-lite .pframe__ray { animation: none !important; transform: none; opacity: 1; stroke-dashoffset: 0; }
 .perf-lite .pframe__shine, .perf-lite .pframe__light b, .perf-lite .ribbon__track, .perf-lite .ribbon__star, .perf-lite .cta-band::before { animation: none !important; }
 .perf-lite .h2::after { animation: none; }
+
+/* ---------- Speed: nothing keeps animating off screen ---------- */
+.is-offscreen, .is-offscreen *, .is-offscreen *::before, .is-offscreen *::after { animation-play-state: paused !important; }
+
+/* ---------- Speed: phones and tablets keep the entrance animations, with fewer endless effects and no live shadows ---------- */
+@media (max-width: 900px), (pointer: coarse) {
+  .decor-sprig, .photo .decor-frame__line, .corp-streak { filter: none; }
+  .hero-card__seal { filter: none; }
+  .decor-star, .pframe__shine, .pframe__light b, .ambient--dark::before, .ambient--dark::after, .ambient__spot, .hero-card__glow { animation: none; }
+  .decor-star, .pframe__shine { display: none; }
+  .ambient__petal { display: none; }
+  .ambient__flower ~ .ambient__flower ~ .ambient__flower { display: none; }
+  .dapple span { animation: none; opacity: var(--o); }
+  .ambient .flora__layer { animation-duration: .6s; }
+}
+@media (prefers-reduced-motion: reduce) { .dapple span { animation: none; opacity: var(--o); } }

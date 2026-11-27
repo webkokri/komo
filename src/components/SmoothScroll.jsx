@@ -15,7 +15,7 @@ export default function SmoothScroll() {
   const { editing } = useCms();
 
   useEffect(() => {
-    if (editing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (editing || window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return undefined;
     lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 3.2), wheelMultiplier: 0.95 });
     let raf;
     const loop = (time) => {

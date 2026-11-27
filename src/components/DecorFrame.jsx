@@ -54,6 +54,7 @@ export default function DecorFrame({ inset = 12, radii = [2, 2, 2, 2], corners =
   const ref = useRef(null);
   const reduce = useReducedMotion();
   const inView = useInView(ref, { once: true, margin: '-40px' });
+  const near = useInView(ref, { margin: '120px' });
   const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
@@ -85,7 +86,7 @@ export default function DecorFrame({ inset = 12, radii = [2, 2, 2, 2], corners =
     const L = Math.min(46, w / 3, h / 3);
     const corners = [`M0 ${L} V0 H${L}`, `M${w - L} 0 H${w} V${L}`, `M${w} ${h - L} V${h} H${w - L}`, `M${L} ${h} H0 V${h - L}`];
     return (
-      <div ref={ref} className={`decor-frame decor-frame--corp ${on ? 'is-live' : ''} ${className}`} style={{ inset }} aria-hidden="true">
+      <div ref={ref} className={`decor-frame decor-frame--corp ${on ? 'is-live' : ''} ${near ? '' : 'is-offscreen'} ${className}`} style={{ inset }} aria-hidden="true">
         {w > 0 && (
           <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="decor-frame__line">
             <motion.path d={framePath(w, h, [0, 0, 0, 0])} fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1" initial={{ pathLength: 0 }} animate={{ pathLength: on ? 1 : 0 }} transition={line(delay)} />
@@ -98,7 +99,7 @@ export default function DecorFrame({ inset = 12, radii = [2, 2, 2, 2], corners =
   }
 
   return (
-    <div ref={ref} className={`decor-frame ${on ? 'is-live' : ''} ${className}`} style={{ inset }} aria-hidden="true">
+    <div ref={ref} className={`decor-frame ${on ? 'is-live' : ''} ${near ? '' : 'is-offscreen'} ${className}`} style={{ inset }} aria-hidden="true">
       {w > 0 && variant === 'brackets' && (
         <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="decor-frame__line">
           {[`M0 ${Math.min(44, h / 3)} V0 H${Math.min(44, w / 3)}`, `M${w - Math.min(44, w / 3)} 0 H${w} V${Math.min(44, h / 3)}`, `M${w} ${h - Math.min(44, h / 3)} V${h} H${w - Math.min(44, w / 3)}`, `M${Math.min(44, w / 3)} ${h} H0 V${h - Math.min(44, h / 3)}`].map((d, i) => (

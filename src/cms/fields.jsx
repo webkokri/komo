@@ -92,13 +92,14 @@ export function Btn({ path, className, arrow, ...rest }) {
 }
 
 /** Photo bound to `{ src, alt, label, height? }` at `path`; click to swap while editing. */
-export function CmsPhoto({ path, height = 440, tone, className, style, frame, children }) {
+export function CmsPhoto({ path, height = 440, tone, className, style, frame, sizes, children }) {
   const { editing, get, openMedia } = useCms();
   const img = get(path) || {};
   return (
     <Photo
       src={mediaUrl(img.src)}
       alt={img.alt}
+      sizes={sizes}
       label={img.label}
       height={img.height || height}
       tone={tone}

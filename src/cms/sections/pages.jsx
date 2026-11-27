@@ -6,6 +6,7 @@ import { ValueIcon } from '../../components/Icons.jsx';
 import { EASE, Item, Reveal, SplitText, Stagger } from '../../components/motion.jsx';
 import { Btn, CmsPhoto, Lnk, Txt } from '../fields.jsx';
 import { evenGrid } from '../grid.js';
+import { SIZES } from '../images.js';
 import { useCms } from '../store.jsx';
 
 const TONE = { dark: 'section--dark', sand: 'section--sand', moss: 'section--moss', default: '' };
@@ -149,7 +150,7 @@ export function AboutHero({ base }) {
         <Txt path={`${base}.lead`} as="p" className="lead" anim="reveal" delay={0.6} multiline />
       </div>
       <div className="container">
-        <CmsPhoto path={`${base}.image`} tone="dark" className="about-hero__photo" height="clamp(300px, 36vw, 520px)">
+        <CmsPhoto path={`${base}.image`} tone="dark" className="about-hero__photo" height="clamp(300px, 36vw, 520px)" sizes={SIZES.full}>
           <DappledLight spots={WIDE_SPOTS} viewBox="0 0 800 400" />
         </CmsPhoto>
       </div>
@@ -235,7 +236,7 @@ export function TeamGrid({ base, props: p }) {
         <div className="grid-even" style={evenGrid(p.items.length)}>
           {p.items.map((_, i) => (
             <Reveal key={i} className="team-card hover-zoom" delay={i * 0.1}>
-              <CmsPhoto path={`${base}.items.${i}.image`} height={320} frame="brackets" />
+              <CmsPhoto path={`${base}.items.${i}.image`} height={320} frame="brackets" sizes={SIZES.third} />
               <Txt path={`${base}.items.${i}.name`} as="h3" />
               <Txt path={`${base}.items.${i}.role`} />
             </Reveal>
@@ -329,7 +330,7 @@ export function ProjectGrid({ base, props: p }) {
                 animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: 0.6, ease: EASE, delay: n * 0.05 } }}
                 exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.3 } }}
               >
-                <CmsPhoto path={`${base}.items.${it.i}.image`} height={380} frame="brackets" />
+                <CmsPhoto path={`${base}.items.${it.i}.image`} height={380} frame="brackets" sizes={SIZES.third} />
                 <Txt path={`${base}.items.${it.i}.cat`} className="work-card__cat" />
                 <Txt path={`${base}.items.${it.i}.title`} as="h2" className="work-card__title" />
                 <Txt path={`${base}.items.${it.i}.meta`} className="work-card__meta" />
@@ -345,7 +346,7 @@ export function ProjectGrid({ base, props: p }) {
 export function ImageBand({ base, props: p }) {
   return (
     <div className="container" style={{ margin: '56px auto' }}>
-      <CmsPhoto path={`${base}.image`} height={p.height || 360} />
+      <CmsPhoto path={`${base}.image`} height={p.height || 360} sizes={SIZES.full} />
     </div>
   );
 }

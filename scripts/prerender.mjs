@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { responsive, SIZES } from '../src/cms/images.js';
 import { buildLlms, buildLlmsFull, buildRobots, buildSitemap, escapeHtml as esc, h1Of, jsonldTags, pageLines, pageSeo, tagToHtml } from '../src/cms/seo.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,6 +53,41 @@ function noscript(doc, slug) {
   return `<noscript><div id="seo-content"><nav>${nav}</nav><main>${h1 ? `<h1>${esc(h1)}</h1>` : ''}${body.join('')}</main><footer>${contact}</footer></div></noscript>`;
 }
 
+// The published pages, exactly as the site receives them from the API, so it can draw the first screen straight away.
+async function publishedDocs(slugs) {
+  const docs = {};
+  for (let i = 0; i < slugs.length; i += 20) {
+    const res = await fetch(`${api}/api/pages?slugs=${slugs.slice(i, i + 20).join(',')}`, { signal: AbortSignal.timeout(25000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    for (const [slug, entry] of Object.entries((await res.json()).pages)) if (entry.published) docs[slug] = entry.published;
+  }
+  return docs;
+}
+let dataScript = '';
+try {
+  const docs = await publishedDocs([...new Set(['_global', '404', ...pages.map((p) => p.slug)])]);
+  // "<" is escaped so that text containing "</script>" cannot end the tag early.
+  dataScript = `<script>window.__KMB_DATA__=${JSON.stringify({ docs }).replace(/</g, '\\u003c')}</script>`;
+} catch (err) {
+  console.warn(`prerender: pages not built into the HTML (${err.message})`);
+}
+
+// Where the app loads images from (same rule as src/cms/api.js).
+const assetOrigin = (process.env.VITE_API_URL || envFile('VITE_API_URL')).replace(/\/$/, '');
+
+// Tells the browser to start on the first hero photo before the scripts have run.
+function preloads(page) {
+  const tags = [];
+  if (assetOrigin) tags.push(`<link rel="preconnect" href="${esc(assetOrigin)}">`);
+  const first = page.doc.sections?.find((s) => !s.hidden);
+  const src = first?.type === 'hero' ? first.props.slides?.[0]?.image?.src : '';
+  if (src?.startsWith('/uploads')) {
+    const r = responsive(assetOrigin + src, SIZES.hero);
+    tags.push(`<link rel="preload" as="image" href="${esc(r.src)}"${r.srcSet ? ` imagesrcset="${esc(r.srcSet)}" imagesizes="${esc(r.sizes)}"` : ''} fetchpriority="high">`);
+  }
+  return tags.join('\n    ');
+}
+
 let written = 0;
 for (const p of pages) {
   if (p.slug === '404') continue;
@@ -61,8 +97,8 @@ for (const p of pages) {
     .replace(/<html lang="[^"]*"/, `<html lang="${head.lang}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(head.title)}</title>`)
     .replace(/\s*<meta name="description"[^>]*>/, '')
-    .replace('</head>', `    ${tags}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root"></div>\n    ${noscript(p.doc, p.slug)}`);
+    .replace('</head>', () => `    ${tags}\n    ${preloads(p)}\n  </head>`)
+    .replace('<div id="root"></div>', () => `<div id="root"></div>\n    ${dataScript}\n    ${noscript(p.doc, p.slug)}`);
   const out = p.slug === 'home' ? path.join(dist, 'index.html') : path.join(dist, p.slug, 'index.html');
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import DappledLight from '../../components/DappledLight.jsx';
 import DecorFrame from '../../components/DecorFrame.jsx';
 import { Arrow, Quote } from '../../components/Icons.jsx';
@@ -8,6 +8,8 @@ import { Btn, CmsPhoto, Lnk, Txt } from '../fields.jsx';
 import { evenGrid } from '../grid.js';
 import { useCms } from '../store.jsx';
 import { mediaUrl } from '../api.js';
+import useLite from '../../components/useLite.js';
+import { responsive, sized, SIZES } from '../images.js';
 
 const SLIDE_MS = 5500;
 
@@ -29,18 +31,21 @@ function HeroSlides({ base, props: p }) {
   const img = get(`${base}.slides.${idx}.image`) || {};
   const nextImg = get(`${base}.slides.${(idx + 1) % slides.length}.image`) || {};
   const sealId = useId().replace(/:/g, '');
+  const cardRef = useRef(null);
+  const visible = useInView(cardRef, { margin: '80px' });
 
   useEffect(() => {
-    if (editing || paused || slides.length < 2) return undefined;
+    if (editing || paused || !visible || slides.length < 2) return undefined;
     const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SLIDE_MS);
     return () => clearTimeout(t);
-  }, [idx, editing, paused, slides.length]);
+  }, [idx, editing, paused, visible, slides.length]);
 
   const go = (n) => setI((n + slides.length) % slides.length);
 
   return (
     <div
-      className="hero-card"
+      ref={cardRef}
+      className={`hero-card ${visible ? '' : 'is-offscreen'}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -58,7 +63,7 @@ function HeroSlides({ base, props: p }) {
           animate={{ opacity: 1, scale: 1, transition: { opacity: { duration: 1.1 }, scale: { duration: reduce ? 0 : SLIDE_MS / 1000 + 1.5, ease: 'linear' } } }}
           exit={{ opacity: 0, transition: { duration: 1.1 } }}
         >
-          {img.src ? <img src={mediaUrl(img.src)} alt={img.alt || ''} /> : <span className="photo__label">Photo — service {idx + 1}</span>}
+          {img.src ? <img {...responsive(mediaUrl(img.src), SIZES.hero)} alt={img.alt || ''} fetchpriority="high" decoding="async" /> : <span className="photo__label">Photo — service {idx + 1}</span>}
         </motion.div>
       </AnimatePresence>
       {p.dappled !== false && <DappledLight />}
@@ -102,7 +107,7 @@ function HeroSlides({ base, props: p }) {
       {!editing && slides.length > 1 && (
         <button type="button" className="hero-slides__next" onClick={() => go(idx + 1)} aria-label={`Next: ${slides[(idx + 1) % slides.length].title}`}>
           <span className="hero-slides__thumb">
-            {nextImg.src ? <img src={mediaUrl(nextImg.src)} alt="" /> : null}
+            {nextImg.src ? <img src={sized(mediaUrl(nextImg.src), 160)} alt="" decoding="async" /> : null}
           </span>
           <span className="hero-slides__nexttext"><small>Next</small>{slides[(idx + 1) % slides.length].title}</span>
         </button>
@@ -123,6 +128,7 @@ function HeroSlides({ base, props: p }) {
 
 export function Hero({ base, props: p }) {
   const { editing } = useCms();
+  const still = useLite() || editing;
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const photoY = useTransform(scrollYProgress, [0, 1], ['0%', '16%']);
@@ -131,7 +137,7 @@ export function Hero({ base, props: p }) {
   return (
     <section className="hero" ref={ref}>
       <div className="container hero__inner">
-        <motion.div className="hero__copy" style={editing ? undefined : { y: copyY }}>
+        <motion.div className="hero__copy" style={still ? undefined : { y: copyY }}>
           <Txt
             path={`${base}.eyebrow`}
             as="p"
@@ -150,7 +156,7 @@ export function Hero({ base, props: p }) {
           </Reveal>
         </motion.div>
 
-        <motion.div style={editing ? undefined : { y: photoY }}>
+        <motion.div style={still ? undefined : { y: photoY }}>
           {p.slides?.length ? (
             <HeroSlides base={base} props={p} />
           ) : (
@@ -241,7 +247,7 @@ export function WorkGrid({ base, props: p }) {
           {p.items.map((it, i) => (
             <Reveal key={i} delay={i * 0.12}>
               <Lnk to={it.to} className="work-card hover-zoom">
-                <CmsPhoto path={`${base}.items.${i}.image`} height={440} frame="brackets" />
+                <CmsPhoto path={`${base}.items.${i}.image`} height={440} frame="brackets" sizes={SIZES.third} />
                 <Txt path={`${base}.items.${i}.cat`} className="work-card__cat" />
                 <Txt path={`${base}.items.${i}.title`} as="h3" className="work-card__title" />
                 <Txt path={`${base}.items.${i}.meta`} className="work-card__meta" />
@@ -317,7 +323,7 @@ export function Testimonial({ base, props: p }) {
                 return (
                   <span key={idx} className="logo-slot" aria-hidden={first ? undefined : 'true'}>
                     {logo.src ? (
-                      <img src={mediaUrl(logo.src)} alt={first ? logo.text : ''} style={{ maxHeight: 36, width: 'auto' }} />
+                      <img src={sized(mediaUrl(logo.src), 360)} loading="lazy" alt={first ? logo.text : ''} style={{ maxHeight: 36, width: 'auto' }} />
                     ) : first ? (
                       <Txt path={`${base}.logos.${i}.text`} />
                     ) : (

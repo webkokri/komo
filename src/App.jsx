@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Header from './components/Header.jsx';
@@ -6,13 +7,14 @@ import CursorSparkle from './components/CursorSparkle.jsx';
 import PerfGovernor from './components/PerfGovernor.jsx';
 import SmoothScroll, { scrollToTop } from './components/SmoothScroll.jsx';
 import PageView, { ThemeStyle } from './cms/PageView.jsx';
-import Editor from './cms/editor/Editor.jsx';
 import { useCms } from './cms/store.jsx';
 import { CodeInjection, Redirects, SeoHead } from './cms/Seo.jsx';
 
+const Editor = lazy(() => import('./cms/editor/Editor.jsx'));
+
 export default function App() {
   const location = useLocation();
-  const { editing } = useCms();
+  const { editing, user } = useCms();
 
   return (
     // reducedMotion="user" turns transforms off for visitors who ask for less motion;
@@ -34,7 +36,7 @@ export default function App() {
           <Route path="*" element={<PageView />} />
         </Routes>
       </AnimatePresence>
-      <Editor />
+      {user ? <Suspense fallback={null}><Editor /></Suspense> : null}
     </MotionConfig>
   );
 }

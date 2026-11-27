@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import multer from 'multer';
+import sharp from 'sharp';
 import { importDiskUploads, migrate, pool } from './db.js';
 import { clearSession, rateLimit, readSession, requireEditor, setSession } from './session.js';
 import * as cms from './cms.js';
@@ -45,11 +46,25 @@ app.use((req, res, next) => {
 });
 
 // Uploaded images live in PostgreSQL (komorebi_media.data), so they survive redeploys and serverless hosting.
+// Ask for ?w=<width> to get a smaller WebP copy. Only these widths are allowed, so the CDN caches a handful of files per image.
+const IMAGE_WIDTHS = new Set([160, 360, 480, 800, 1200, 1600]);
+const RESIZABLE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
+
 app.get('/uploads/:filename', wrap(async (req, res) => {
   const { rows } = await pool.query('select mime, data from komorebi_media where filename = $1 and data is not null', [req.params.filename]);
   if (!rows[0]) return res.status(404).end();
-  res.set({ 'Content-Type': rows[0].mime || 'application/octet-stream', 'Cache-Control': 'public, max-age=604800, immutable', 'Cross-Origin-Resource-Policy': 'cross-origin' });
-  res.send(rows[0].data);
+  let { mime, data } = rows[0];
+  const width = Number(req.query.w);
+  if (IMAGE_WIDTHS.has(width) && RESIZABLE_MIME.has(mime)) {
+    try {
+      data = await sharp(data).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
+      mime = 'image/webp';
+    } catch (err) {
+      console.warn(`resize failed for ${req.params.filename}: ${err.message}`); // the original is sent instead
+    }
+  }
+  res.set({ 'Content-Type': mime || 'application/octet-stream', 'Cache-Control': 'public, max-age=604800, immutable', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+  res.send(data);
 }));
 
 const api = express.Router();
