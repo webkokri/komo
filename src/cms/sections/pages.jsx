@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import Accordion from '../../components/Accordion.jsx';
 import { ValueIcon } from '../../components/Icons.jsx';
 import { Item, Reveal, Stagger } from '../../components/motion.jsx';
-import { Btn, CmsPhoto, Lnk, Txt } from '../fields.jsx';
+import { Btn, CmsPhoto, Jp, Lnk, Txt } from '../fields.jsx';
 import { evenGrid } from '../grid.js';
 import { SIZES } from '../images.js';
 import { useCms } from '../store.jsx';
@@ -16,6 +16,7 @@ export function Cta({ base, props: p }) {
     <section className="section--moss cta-band" aria-label={title}>
       <div className="container cta-band__inner">
         <div className="stack" style={{ gap: 14, maxWidth: 640 }}>
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.title`} as="h2" className="display" />
           <Txt path={`${base}.text`} as="p" multiline />
         </div>
@@ -33,6 +34,7 @@ export function PageHero({ base, props: p }) {
   const chips = p.showChips ? sections.filter((s) => s.type === 'serviceBlock' && !s.hidden) : [];
   const inner = (
     <div className={`container page-hero ${dark ? '' : 'page-hero--light'}`} style={dark ? undefined : { paddingBottom: 48 }}>
+      <Jp path={`${base}.kanji`} />
       <Txt path={`${base}.eyebrow`} as="p" className="eyebrow" />
       <Txt path={`${base}.title`} as="h1" className="h1 h1--page" />
       <Txt path={`${base}.lead`} as="p" className="lead" multiline />
@@ -84,6 +86,7 @@ export function FeatureGrid({ base, props: p }) {
     <section className={`section ${TONE[p.tone] ?? TONE.dark}`} aria-labelledby={headId}>
       <div className="container">
         <Reveal className="section-head__text" style={{ marginBottom: 48 }}>
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.eyebrow`} as="p" className="eyebrow" />
           <Txt path={`${base}.title`} as="h2" className="h2" id={headId} />
         </Reveal>
@@ -106,6 +109,7 @@ export function Faq({ base, props: p }) {
     <section className="section" aria-labelledby={headId}>
       <div className="container grid-auto" style={{ '--min': '360px', '--gap': '48px' }}>
         <Reveal className="stack" style={{ gap: 16 }}>
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.eyebrow`} as="p" className="eyebrow" />
           <Txt path={`${base}.title`} as="h2" className="h2" id={headId} />
         </Reveal>
@@ -273,7 +277,8 @@ export function ProjectGrid({ base, props: p }) {
 export function ImageBand({ base, props: p }) {
   return (
     <div className="container" style={{ margin: '56px auto' }}>
-      <CmsPhoto path={`${base}.image`} height={p.height || 360} sizes={SIZES.full} />
+      {/* a shape such as "3 / 2" shows the photo in its own proportions on every screen; otherwise it has a fixed height */}
+      <CmsPhoto path={`${base}.image`} height={p.shape ? 'auto' : p.height || 360} style={p.shape ? { aspectRatio: p.shape } : undefined} sizes={SIZES.full} />
     </div>
   );
 }
@@ -282,10 +287,13 @@ export function TextBlock({ base, props: p }) {
   const align = p.align === 'center' ? 'center' : 'left';
   return (
     <section className={`section ${TONE[p.tone] ?? ''}`}>
-      <div className="container container--narrow" style={{ textAlign: align }}>
-        <div className="stack" style={{ gap: 20, alignItems: align === 'center' ? 'center' : 'flex-start' }}>
+      <div className={align === 'center' ? 'container container--narrow text-block text-block--center' : 'container text-block text-block--split'}>
+        <div className="text-block__head">
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.eyebrow`} as="p" className="eyebrow" />
           <Txt path={`${base}.title`} as="h2" className="h2" />
+        </div>
+        <div className="text-block__body">
           <Txt path={`${base}.body`} as="p" className="muted" style={{ margin: 0, fontSize: 17 }} multiline />
           <Reveal><Btn path={`${base}.button`} className="btn btn--moss" arrow /></Reveal>
         </div>

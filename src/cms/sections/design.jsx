@@ -1,6 +1,6 @@
 // The editorial sections of the 2026 design: split hero, "meaning" band, photo + story, services mosaic and pillars.
 import { useId } from 'react';
-import { Btn, CmsPhoto, Lnk, Txt } from '../fields.jsx';
+import { Btn, CmsPhoto, Jp, Lnk, Txt } from '../fields.jsx';
 import { mediaUrl } from '../api.js';
 import { responsive } from '../images.js';
 import { useCms } from '../store.jsx';
@@ -13,6 +13,7 @@ export function SplitHero({ base }) {
   return (
     <section className="split-hero">
       <div className="split-hero__copy">
+        <Jp path={`${base}.kanji`} />
         <Txt path={`${base}.eyebrow`} as="p" className="kicker" />
         <Txt path={`${base}.title`} as="h1" className="split-hero__title" />
         <Txt path={`${base}.lead`} as="p" className="split-hero__lead" multiline />
@@ -35,6 +36,7 @@ export function Meaning({ base }) {
   return (
     <section className="meaning" aria-labelledby={headId}>
       <div className="container container--narrow meaning__inner">
+        <Jp path={`${base}.kanji`} />
         <Txt path={`${base}.eyebrow`} as="p" className="kicker" />
         {/* the arch-and-ray mark */}
         <svg className="meaning__mark" viewBox="0 0 48 56" width="48" height="56" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden="true">
@@ -59,6 +61,7 @@ export function FeatureSplit({ base, props: p }) {
         <CmsPhoto path={`${base}.image`} height="100%" sizes="(max-width: 900px) 100vw, 50vw" eager={!!p.asPageTitle} />
       </div>
       <div className="feature-split__copy">
+        <Jp path={`${base}.kanji`} />
         <Txt path={`${base}.eyebrow`} as="p" className="kicker" />
         <Txt path={`${base}.title`} as={Heading} className="display-xl" id={headId} />
         <Txt path={`${base}.lead`} as="p" className="feature-split__lead" multiline />
@@ -86,6 +89,7 @@ export function ServiceMosaic({ base, props: p }) {
       <img className="mosaic__leaf mosaic__leaf--bottom" src="/decor/services-leaf-bottom.webp" alt="" width="434" height="490" decoding="async" />
       <div className="container">
         <header className="mosaic__head">
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.title`} as="h1" className="mosaic__title" id={headId} />
           <Txt path={`${base}.subtitle`} as="p" className="mosaic__subtitle" />
         </header>
@@ -119,6 +123,7 @@ export function Pillars({ base, props: p }) {
     <section className="pillars" aria-labelledby={headId}>
       <div className="container">
         <div className="pillars__head">
+          <Jp path={`${base}.kanji`} />
           <Txt path={`${base}.eyebrow`} as="p" className="kicker" />
           <Txt path={`${base}.title`} as="h2" className="display-xl" id={headId} />
           <Txt path={`${base}.lead`} as="p" className="pillars__lead" multiline />

@@ -11,7 +11,8 @@ const area = (key, label) => ({ key, label, type: 'textarea' });
 const link = (key, label) => ({ key, label, type: 'link' });
 const image = (key = 'image', label = 'Image') => ({ key, label, type: 'image' });
 const list = (key, label, itemLabel, fields, newItem) => ({ key, label, type: 'list', itemLabel, fields, newItem });
-const heading = [text('eyebrow', 'Small heading'), text('title', 'Heading')];
+const jp = text('kanji', 'Japanese word (optional)');
+const heading = [jp, text('eyebrow', 'Small heading'), text('title', 'Heading')];
 
 const photo = (label) => ({ src: '', alt: '', label });
 const btn = (label, to) => ({ label, to });
@@ -20,22 +21,22 @@ const TONES = [['dark', 'Dark'], ['sand', 'Sand'], ['default', 'Light'], ['moss'
 export const SECTION_TYPES = {
   splitHero: {
     label: 'Split hero', description: 'Large headline beside a full-height photo', component: SplitHero,
-    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Intro text'), link('primary', 'Main button'), link('secondary', 'Second button'), image(), text('caption', 'Photo caption')],
+    fields: [jp, text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Intro text'), link('primary', 'Main button'), link('secondary', 'Second button'), image(), text('caption', 'Photo caption')],
     defaults: { eyebrow: 'Welcome', title: 'A headline that sets the scene.', lead: 'Add a short introduction here.', primary: btn('Explore', '/services'), secondary: btn('Enquire', '/contact-us'), image: photo('Photo — hero'), caption: '' },
   },
   meaning: {
     label: 'Centred statement (dark)', description: 'Arch mark, large line and a short paragraph', component: Meaning,
-    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('text', 'Text')],
+    fields: [jp, text('eyebrow', 'Small heading'), text('title', 'Heading'), area('text', 'Text')],
     defaults: { eyebrow: 'Small heading', title: 'A line worth remembering.', text: 'Say a little more here.' },
   },
   featureSplit: {
     label: 'Photo and story', description: 'A photo beside a heading, text and button', component: FeatureSplit,
-    fields: [{ key: 'layout', label: 'Photo style', type: 'select', options: [['inset', 'Framed on the page'], ['bleed', 'To the screen edge']] }, { key: 'flip', label: 'Photo on the right', type: 'toggle' }, { key: 'asPageTitle', label: 'Heading is the page title', type: 'toggle' }, image(), text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Large text'), area('body', 'Small text'), link('button', 'Button')],
+    fields: [jp, { key: 'layout', label: 'Photo style', type: 'select', options: [['inset', 'Framed on the page'], ['bleed', 'To the screen edge']] }, { key: 'flip', label: 'Photo on the right', type: 'toggle' }, { key: 'asPageTitle', label: 'Heading is the page title', type: 'toggle' }, image(), text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Large text'), area('body', 'Small text'), link('button', 'Button')],
     defaults: { layout: 'inset', flip: false, asPageTitle: false, image: photo('Photo'), eyebrow: 'Small heading', title: 'Heading', lead: 'A larger introduction.', body: 'More detail.', button: btn('Learn more', '/services') },
   },
   serviceMosaic: {
     label: 'Services mosaic', description: 'Page title with photo tiles (seven tiles make the designed layout)', component: ServiceMosaic,
-    fields: [text('title', 'Page title'), text('subtitle', 'Line under the title'), list('items', 'Tiles', 'title', [text('title', 'Title'), text('tagline', 'Line'), { key: 'to', label: 'Links to', type: 'url' }, image(), { key: 'dark', label: 'Dark tile', type: 'toggle' }, { key: 'asIs', label: 'Photo is already softened', type: 'toggle' }], { title: 'New service', tagline: 'Say it in a line.', to: '/contact-us', image: photo('Photo') })],
+    fields: [jp, text('title', 'Page title'), text('subtitle', 'Line under the title'), list('items', 'Tiles', 'title', [text('title', 'Title'), text('tagline', 'Line'), { key: 'to', label: 'Links to', type: 'url' }, image(), { key: 'dark', label: 'Dark tile', type: 'toggle' }, { key: 'asIs', label: 'Photo is already softened', type: 'toggle' }], { title: 'New service', tagline: 'Say it in a line.', to: '/contact-us', image: photo('Photo') })],
     defaults: { title: 'Our Services', subtitle: 'Thoughtfully designed for every occasion.', items: [{ title: 'Service', tagline: 'A short line.', to: '/contact-us', image: photo('Photo') }] },
   },
   pillars: {
@@ -55,7 +56,7 @@ export const SECTION_TYPES = {
   },
   pageHero: {
     label: 'Page heading', description: 'Title and intro at the top of a page', component: PageHero,
-    fields: [{ key: 'variant', label: 'Style', type: 'select', options: [['dark', 'Dark'], ['light', 'Light']] }, ...heading, area('lead', 'Intro text'), { key: 'showChips', label: 'Show jump links to service blocks', type: 'toggle' }],
+    fields: [jp, { key: 'variant', label: 'Style', type: 'select', options: [['dark', 'Dark'], ['light', 'Light']] }, ...heading, area('lead', 'Intro text'), { key: 'showChips', label: 'Show jump links to service blocks', type: 'toggle' }],
     defaults: { variant: 'dark', eyebrow: 'Eyebrow', title: 'Page title', lead: 'A short introduction.', showChips: false },
   },
   aboutHero: {
@@ -137,17 +138,17 @@ export const SECTION_TYPES = {
   },
   cta: {
     label: 'Call to action', description: 'Green band with a big button', component: Cta,
-    fields: [text('title', 'Heading'), area('text', 'Text'), link('button', 'Button')],
+    fields: [jp, text('title', 'Heading'), area('text', 'Text'), link('button', 'Button')],
     defaults: { title: 'Ready to start?', text: 'Tell us about your plans.', button: btn('Start an enquiry', '/contact') },
   },
   textBlock: {
     label: 'Text block', description: 'Heading and paragraph, optional button', component: TextBlock,
-    fields: [{ key: 'tone', label: 'Background', type: 'select', options: TONES }, { key: 'align', label: 'Alignment', type: 'select', options: [['left', 'Left'], ['center', 'Centre']] }, ...heading, area('body', 'Text'), link('button', 'Button (leave blank to hide)')],
+    fields: [jp, { key: 'tone', label: 'Background', type: 'select', options: TONES }, { key: 'align', label: 'Alignment', type: 'select', options: [['left', 'Left'], ['center', 'Centre']] }, ...heading, area('body', 'Text'), link('button', 'Button (leave blank to hide)')],
     defaults: { tone: 'default', align: 'left', eyebrow: 'Eyebrow', title: 'Heading', body: 'Write something here.', button: btn('', '/') },
   },
   imageBand: {
     label: 'Image', description: 'A single wide image', component: ImageBand,
-    fields: [image(), { key: 'height', label: 'Height (px)', type: 'number' }],
+    fields: [image(), { key: 'shape', label: 'Shape', type: 'select', options: [['', 'Fixed height'], ['3 / 2', 'Whole landscape photo (3:2)']] }, { key: 'height', label: 'Height (px), for fixed height', type: 'number' }],
     defaults: { image: photo('Photo'), height: 360 },
   },
   spacer: {

@@ -15,11 +15,10 @@ function AccordionItem({ base, open, onToggle }) {
           </span>
         </button>
       </h3>
-      {open && (
-        <div id={id} className="faq__a">
-          <Txt path={`${base}.a`} as="p" multiline />
-        </div>
-      )}
+      {/* closed answers stay in the page, so search engines and AI assistants can read them */}
+      <div id={id} className="faq__a" hidden={!open}>
+        <Txt path={`${base}.a`} as="p" multiline />
+      </div>
     </div>
   );
 }

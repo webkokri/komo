@@ -58,6 +58,16 @@ export function Txt({ path, as = 'span', multiline, placeholder, className, styl
   return createElement(as, { className, style: multiline ? { whiteSpace: 'pre-line', ...style } : style, ...rest }, value);
 }
 
+/** A short Japanese word with its meaning, shown above a heading. Japanese characters are marked as such for screen readers. */
+export function Jp({ path }) {
+  const { editing, get } = useCms();
+  const value = get(path) ?? '';
+  if (editing) return <Txt path={path} as="p" className="jp" placeholder="Japanese word (optional)" />;
+  if (!value) return null;
+  const parts = value.split(/([\u3000-\u30ff\u3400-\u9fff]+)/).filter(Boolean);
+  return <p className="jp">{parts.map((t, i) => (/^[\u3000-\u30ff\u3400-\u9fff]/.test(t) ? <span key={i} lang="ja">{t}</span> : t))}</p>;
+}
+
 const EXTERNAL = /^(https?:|mailto:|tel:|\/\/)/;
 
 /** Router link for internal paths, plain anchor for external/hash links. Inert while editing. */

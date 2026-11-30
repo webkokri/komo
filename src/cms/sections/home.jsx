@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Arrow, Quote } from '../../components/Icons.jsx';
 import { Item, Reveal, Stagger } from '../../components/motion.jsx';
-import { Btn, CmsPhoto, Lnk, Txt } from '../fields.jsx';
+import { Btn, CmsPhoto, Jp, Lnk, Txt } from '../fields.jsx';
 import { evenGrid } from '../grid.js';
 import { useCms } from '../store.jsx';
 import { mediaUrl } from '../api.js';
@@ -100,6 +100,7 @@ function SectionHead({ base, headId, link }) {
   return (
     <div className="section-head">
       <Reveal className="section-head__text">
+        <Jp path={`${base}.kanji`} />
         <Txt path={`${base}.eyebrow`} as="p" className="eyebrow" />
         <Txt path={`${base}.title`} as="h2" className="h2" id={headId} />
       </Reveal>
