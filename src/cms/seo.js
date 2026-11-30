@@ -22,8 +22,8 @@ export const BUSINESS_TYPES = ['ProfessionalService', 'LocalBusiness', 'EventVen
 export const SCHEMA_TYPES = ['WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'Service', 'FAQPage'];
 
 const DEFAULT_SITE_URL = 'https://komorebiinteriors.ca';
-const H1_TYPES = new Set(['hero', 'pageHero', 'aboutHero']);
-const TEXT_KEYS = new Set(['eyebrow', 'title', 'lead', 'text', 'quote', 'by', 'q', 'a', 'meta', 'cat', 'note', 'kanji']);
+const H1_TYPES = new Set(['hero', 'pageHero', 'aboutHero', 'splitHero', 'serviceMosaic']);
+const TEXT_KEYS = new Set(['eyebrow', 'title', 'lead', 'text', 'quote', 'by', 'q', 'a', 'meta', 'cat', 'note', 'kanji', 'body', 'tagline', 'subtitle', 'caption']);
 const SERVICE_SLUGS = new Set(['corporate-events', 'weddings', 'other-events']);
 const SLUG_TYPE = { 'about-us': 'AboutPage', 'contact-us': 'ContactPage' };
 
@@ -68,7 +68,7 @@ export const pageText = (doc) => pageLines(doc).map((l) => l.value).join('\n');
 export const wordCount = (doc) => words(pageText(doc));
 
 export function h1Of(doc) {
-  const s = visible(doc).find((x) => H1_TYPES.has(x.type) && x.props?.title);
+  const s = visible(doc).find((x) => (H1_TYPES.has(x.type) || (x.type === 'featureSplit' && x.props?.asPageTitle)) && x.props?.title);
   return s?.props?.title || '';
 }
 

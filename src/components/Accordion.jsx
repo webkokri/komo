@@ -1,7 +1,5 @@
 import { useId, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Plus } from './Icons.jsx';
-import { EASE } from './motion.jsx';
 import { Txt } from '../cms/fields.jsx';
 import { useCms } from '../cms/store.jsx';
 
@@ -12,25 +10,16 @@ function AccordionItem({ base, open, onToggle }) {
       <h3 style={{ margin: 0 }}>
         <button type="button" className="faq__q" aria-expanded={open} aria-controls={id} onClick={onToggle}>
           <Txt path={`${base}.q`} />
-          <motion.span className="faq__icon" animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.35, ease: EASE }}>
+          <span className="faq__icon" style={open ? { transform: 'rotate(45deg)' } : undefined}>
             <Plus />
-          </motion.span>
+          </span>
         </button>
       </h3>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            id={id}
-            className="faq__a"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <Txt path={`${base}.a`} as="p" multiline />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div id={id} className="faq__a">
+          <Txt path={`${base}.a`} as="p" multiline />
+        </div>
+      )}
     </div>
   );
 }

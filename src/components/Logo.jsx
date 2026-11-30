@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Txt } from '../cms/fields.jsx';
 import { mediaUrl } from '../cms/api.js';
 import { useCms } from '../cms/store.jsx';
@@ -20,14 +19,7 @@ export default function Logo({ showSub = true }) {
     <span className="logo">
       {(
         <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
-          <motion.circle
-            cx="20"
-            cy="10"
-            r="5"
-            fill="var(--sun)"
-            animate={{ opacity: [1, 0.65, 1] }}
-            transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-          />
+          <circle cx="20" cy="10" r="5" fill="var(--sun)" />
           <path d="M3 26c4-10 11-14 20-15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           <path d="M8 21c-1-4 1-7 4-9M14 17c0-3 2-6 6-7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
         </svg>

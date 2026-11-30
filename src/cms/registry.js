@@ -4,6 +4,7 @@ import { AboutHero, Cta, Faq, FeatureGrid, ImageBand, NotFoundBlock, PageHero, P
 import { CardGrid, Hero, Steps, Story, Testimonial, WorkGrid } from './sections/home.jsx';
 import { Marquee } from './sections/marquee.jsx';
 import { ContactSection } from './sections/contact.jsx';
+import { FeatureSplit, Meaning, Pillars, ServiceMosaic, SplitHero } from './sections/design.jsx';
 
 const text = (key, label, extra) => ({ key, label, type: 'text', ...extra });
 const area = (key, label) => ({ key, label, type: 'textarea' });
@@ -17,15 +18,40 @@ const btn = (label, to) => ({ label, to });
 const TONES = [['dark', 'Dark'], ['sand', 'Sand'], ['default', 'Light'], ['moss', 'Green']];
 
 export const SECTION_TYPES = {
+  splitHero: {
+    label: 'Split hero', description: 'Large headline beside a full-height photo', component: SplitHero,
+    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Intro text'), link('primary', 'Main button'), link('secondary', 'Second button'), image(), text('caption', 'Photo caption')],
+    defaults: { eyebrow: 'Welcome', title: 'A headline that sets the scene.', lead: 'Add a short introduction here.', primary: btn('Explore', '/services'), secondary: btn('Enquire', '/contact-us'), image: photo('Photo — hero'), caption: '' },
+  },
+  meaning: {
+    label: 'Centred statement (dark)', description: 'Arch mark, large line and a short paragraph', component: Meaning,
+    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('text', 'Text')],
+    defaults: { eyebrow: 'Small heading', title: 'A line worth remembering.', text: 'Say a little more here.' },
+  },
+  featureSplit: {
+    label: 'Photo and story', description: 'A photo beside a heading, text and button', component: FeatureSplit,
+    fields: [{ key: 'layout', label: 'Photo style', type: 'select', options: [['inset', 'Framed on the page'], ['bleed', 'To the screen edge']] }, { key: 'flip', label: 'Photo on the right', type: 'toggle' }, { key: 'asPageTitle', label: 'Heading is the page title', type: 'toggle' }, image(), text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Large text'), area('body', 'Small text'), link('button', 'Button')],
+    defaults: { layout: 'inset', flip: false, asPageTitle: false, image: photo('Photo'), eyebrow: 'Small heading', title: 'Heading', lead: 'A larger introduction.', body: 'More detail.', button: btn('Learn more', '/services') },
+  },
+  serviceMosaic: {
+    label: 'Services mosaic', description: 'Page title with photo tiles (seven tiles make the designed layout)', component: ServiceMosaic,
+    fields: [text('title', 'Page title'), text('subtitle', 'Line under the title'), list('items', 'Tiles', 'title', [text('title', 'Title'), text('tagline', 'Line'), { key: 'to', label: 'Links to', type: 'url' }, image(), { key: 'dark', label: 'Dark tile', type: 'toggle' }, { key: 'asIs', label: 'Photo is already softened', type: 'toggle' }], { title: 'New service', tagline: 'Say it in a line.', to: '/contact-us', image: photo('Photo') })],
+    defaults: { title: 'Our Services', subtitle: 'Thoughtfully designed for every occasion.', items: [{ title: 'Service', tagline: 'A short line.', to: '/contact-us', image: photo('Photo') }] },
+  },
+  pillars: {
+    label: 'Principles (sage)', description: 'Centred heading with ruled columns', component: Pillars,
+    fields: [...heading, area('lead', 'Intro text'), list('items', 'Columns', 'title', [text('title', 'Title'), area('text', 'Text')], { title: 'New', text: 'Describe it.' })],
+    defaults: { eyebrow: 'What guides us', title: 'Heading', lead: '', items: [{ title: 'One', text: 'Describe it.' }] },
+  },
   hero: {
     label: 'Hero', description: 'Large intro with photo and two buttons', component: Hero,
-    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Intro text'), link('primary', 'Main button'), link('secondary', 'Second button'), list('slides', 'Service slideshow', 'title', [image(), text('title', 'Service'), area('text', 'Short description'), { key: 'to', label: 'Links to', type: 'url' }], { title: 'New service', text: 'Describe it.', to: '/', image: photo('Photo — service') }), image('image', 'Fallback image (used if there are no slides)'), { key: 'dappled', label: 'Dappled light overlay', type: 'toggle' }],
-    defaults: { eyebrow: 'Welcome', title: 'A headline that sets the scene.', lead: 'Add a short introduction here.', primary: btn('Get in touch', '/contact'), secondary: btn('Learn more', '/about'), image: photo('Photo — hero'), dappled: true },
+    fields: [text('eyebrow', 'Small heading'), text('title', 'Heading'), area('lead', 'Intro text'), link('primary', 'Main button'), link('secondary', 'Second button'), list('slides', 'Service slideshow', 'title', [image(), text('title', 'Service'), area('text', 'Short description'), { key: 'to', label: 'Links to', type: 'url' }], { title: 'New service', text: 'Describe it.', to: '/', image: photo('Photo — service') }), image('image', 'Fallback image (used if there are no slides)')],
+    defaults: { eyebrow: 'Welcome', title: 'A headline that sets the scene.', lead: 'Add a short introduction here.', primary: btn('Get in touch', '/contact'), secondary: btn('Learn more', '/about'), image: photo('Photo — hero') },
   },
   marquee: {
-    label: 'Scrolling ribbon', description: 'A slow, scrolling line of words with gold stars', component: Marquee,
-    fields: [{ key: 'tone', label: 'Background', type: 'select', options: [['dark', 'Dark'], ['light', 'Light']] }, { key: 'speed', label: 'Seconds per loop (lower = faster)', type: 'text' }, list('items', 'Words', 'text', [text('text', 'Text')], { text: 'New word' })],
-    defaults: { tone: 'dark', speed: '38', items: [{ text: 'Wedding décor' }, { text: 'Corporate events' }, { text: 'VIP dinners' }, { text: 'Interior décor' }] },
+    label: 'Word ribbon', description: 'A band of words with small gold marks', component: Marquee,
+    fields: [{ key: 'tone', label: 'Background', type: 'select', options: [['dark', 'Dark'], ['light', 'Light']] }, list('items', 'Words', 'text', [text('text', 'Text')], { text: 'New word' })],
+    defaults: { tone: 'dark', items: [{ text: 'Wedding décor' }, { text: 'Corporate events' }, { text: 'VIP dinners' }, { text: 'Interior décor' }] },
   },
   pageHero: {
     label: 'Page heading', description: 'Title and intro at the top of a page', component: PageHero,
@@ -146,7 +172,7 @@ export const GLOBAL_GROUPS = [
   },
   {
     id: 'footer', label: 'Footer',
-    fields: [area('tagline', 'Tagline'), list('columns', 'Link columns', 'title', [text('title', 'Column title'), list('links', 'Links', 'label', [text('label', 'Label'), { key: 'to', label: 'Links to', type: 'url' }], { label: 'New link', to: '/' })], { title: 'New column', links: [] }), text('contactTitle', 'Contact column title'), text('copyright', 'Copyright text (year is added)'), text('legal', 'Legal links text')],
+    fields: [text('wordmark', 'Wordmark'), text('tagline', 'Line beside the wordmark'), list('links', 'Footer links', 'label', [text('label', 'Label'), { key: 'to', label: 'Links to', type: 'url' }], { label: 'New link', to: '/' }), text('copyright', 'Copyright text (year is added)'), text('legal', 'Legal links text')],
   },
   {
     id: 'contact', label: 'Contact details',

@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { CmsProvider } from './cms/store.jsx';
 import './styles.css';
+import './design.css';
 import './cms/editor/editor.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

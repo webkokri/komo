@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import Logo from './Logo.jsx';
-import { EASE } from './motion.jsx';
 import { Btn, Txt } from '../cms/fields.jsx';
 import { useCms } from '../cms/store.jsx';
 
@@ -11,10 +9,14 @@ export default function Header() {
   const NAV_LINKS = get('global.header.nav') || [];
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
   const { pathname } = useLocation();
 
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 24));
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   useEffect(() => setOpen(false), [pathname]);
 
   // close the mobile menu with Escape
@@ -26,12 +28,9 @@ export default function Header() {
   }, [open]);
 
   return (
-    <motion.header
+    <header
       className={`header ${scrolled ? 'is-scrolled' : ''}`}
       onClickCapture={editing ? () => selectGlobal('header') : undefined}
-      initial={{ y: -80 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.7, ease: EASE }}
     >
       <div className="container header__bar">
         <Link to="/" className="header__logo" aria-label="KOMOREBI home">
@@ -49,13 +48,7 @@ export default function Header() {
               {({ isActive }) => (
                 <>
                   <Txt path={`global.header.nav.${i}.label`} />
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="nav__underline"
-                      transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                    />
-                  )}
+                  {isActive && <span className="nav__underline" />}
                 </>
               )}
             </NavLink>
@@ -79,41 +72,26 @@ export default function Header() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Mobile"
-            className="mobile-menu"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.45, ease: EASE }}
-          >
-            <motion.ul
-              className="container mobile-menu__list"
-              initial="hidden"
-              animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.1 } } }}
-            >
-              {NAV_LINKS.map((l, i) => (
-                <motion.li key={i} variants={{ hidden: { opacity: 0, x: -20 }, show: { opacity: 1, x: 0 } }}>
-                  <NavLink
-                    to={l.to}
-                    end={l.to === '/'}
-                    className={({ isActive }) => `mobile-menu__link ${isActive ? 'is-active' : ''}`}
-                  >
-                    <Txt path={`global.header.nav.${i}.label`} />
-                  </NavLink>
-                </motion.li>
-              ))}
-              <motion.li variants={{ hidden: { opacity: 0, x: -20 }, show: { opacity: 1, x: 0 } }}>
-                <Btn path="global.header.cta" className="btn btn--light" arrow />
-              </motion.li>
-            </motion.ul>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </motion.header>
+      {open && (
+        <nav id="mobile-menu" aria-label="Mobile" className="mobile-menu">
+          <ul className="container mobile-menu__list">
+            {NAV_LINKS.map((l, i) => (
+              <li key={i}>
+                <NavLink
+                  to={l.to}
+                  end={l.to === '/'}
+                  className={({ isActive }) => `mobile-menu__link ${isActive ? 'is-active' : ''}`}
+                >
+                  <Txt path={`global.header.nav.${i}.label`} />
+                </NavLink>
+              </li>
+            ))}
+            <li>
+              <Btn path="global.header.cta" className="btn btn--solid" arrow />
+            </li>
+          </ul>
+        </nav>
+      )}
+    </header>
   );
 }

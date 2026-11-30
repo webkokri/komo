@@ -80,9 +80,10 @@ function preloads(page) {
   const tags = [];
   if (assetOrigin) tags.push(`<link rel="preconnect" href="${esc(assetOrigin)}">`);
   const first = page.doc.sections?.find((s) => !s.hidden);
-  const src = first?.type === 'hero' ? first.props.slides?.[0]?.image?.src : '';
+  const halfWidth = first?.type === 'splitHero' || (first?.type === 'featureSplit' && first.props.asPageTitle);
+  const src = first?.type === 'hero' ? first.props.slides?.[0]?.image?.src : halfWidth ? first.props.image?.src : '';
   if (src?.startsWith('/uploads')) {
-    const r = responsive(assetOrigin + src, SIZES.hero);
+    const r = responsive(assetOrigin + src, halfWidth ? '(max-width: 900px) 100vw, 50vw' : SIZES.hero);
     tags.push(`<link rel="preload" as="image" href="${esc(r.src)}"${r.srcSet ? ` imagesrcset="${esc(r.srcSet)}" imagesizes="${esc(r.sizes)}"` : ''} fetchpriority="high">`);
   }
   return tags.join('\n    ');

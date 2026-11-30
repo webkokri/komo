@@ -19,37 +19,21 @@ export const GLOBAL = {
     logoImage: '/uploads/komorebi-logo.png',
     nav: [
       { label: 'Home', to: '/' },
-      { label: 'About Us', to: '/about-us' },
       { label: 'Services', to: '/services' },
-      { label: 'Corporate Events', to: '/corporate-events' },
-      { label: 'Weddings', to: '/weddings' },
-      { label: 'Elite Events', to: '/other-events' },
-      { label: 'Contact Us', to: CONTACT_URL },
+      { label: 'Our Approach', to: '/about-us' },
+      { label: 'Contact', to: CONTACT_URL },
     ],
-    cta: btn('Book now', CONTACT_URL),
+    cta: btn('Inquire', CONTACT_URL),
   },
   footer: {
-    tagline: 'Elite décor for weddings, corporate events and luxury private occasions, designed and installed with care.',
-    columns: [
-      {
-        title: 'Events',
-        links: [
-          { label: 'All services', to: '/services' },
-          { label: 'Corporate events', to: '/corporate-events' },
-          { label: 'Weddings', to: '/weddings' },
-          { label: 'Elite events', to: '/other-events' },
-        ],
-      },
-      {
-        title: 'Studio',
-        links: [
-          { label: 'Home', to: '/' },
-          { label: 'About us', to: '/about-us' },
-          { label: 'Contact us', to: CONTACT_URL },
-        ],
-      },
-    ],
-    contactTitle: 'Get in touch',
+    wordmark: 'KOMOREBI',
+    tagline: 'Every occasion, thoughtfully considered.',
+    links: [
+    { label: 'Home', to: '/' },
+    { label: 'Services', to: '/services' },
+    { label: 'Our Approach', to: '/about-us' },
+    { label: 'Contact', to: CONTACT_URL },
+  ],
     copyright: 'Komorebi Interiors Inc. All rights reserved.',
     legal: '',
   },
@@ -71,7 +55,7 @@ export const GLOBAL = {
     siteName: 'Komorebi Interiors',
     titleTemplate: '%s — Komorebi Interiors',
     defaultDescription: 'Elite event and interior décor: backdrops, florals and full venue styling for weddings, corporate events and luxury private occasions.',
-    ogImage: '/uploads/hero-wedding-ceremony.jpg',
+    ogImage: '/uploads/design-wedding-arch.jpg',
     twitter: '',
     locale: 'en_CA',
     noindexSite: false,
@@ -125,119 +109,62 @@ export const GLOBAL = {
 const HOME = {
   meta: {
     title: 'Home',
-    seoTitle: 'KOMOREBI — Elite Décor Studio',
-    seoDescription: 'Elite event and interior décor: backdrops, florals and full venue styling for weddings, corporate events and luxury private occasions.',
+    seoTitle: 'KOMOREBI — Event Design, Styling & Atmosphere',
+    seoDescription: 'Thoughtfully designed environments for weddings, corporate and government events and gatherings that deserve to be remembered.',
   },
   sections: [
-    section('home-hero', 'hero', {
-      eyebrow: 'Elite décor studio',
-      title: 'Creating extraordinary events, one detail at a time.',
-      lead: 'Premium décor, backdrops and florals, designed around you and installed with care for weddings, corporate events and luxury private occasions.',
-      primary: btn('Plan your event', CONTACT_URL),
-      secondary: btn('See wedding décor', '/weddings'),
-      image: pic('hero-wedding-ceremony.jpg', 'Wedding ceremony styled with florals and an arch'),
-      slides: [
-        { title: 'Corporate events', text: 'Conferences, launches and award nights styled to leave a lasting impression.', to: '/corporate-events', image: pic('conference-hall.jpg', 'Conference hall set for a corporate event') },
-        { title: 'Wedding events', text: 'Ceremony and reception décor shaped around your story.', to: '/weddings', image: pic('hero-wedding-ceremony.jpg', 'Wedding ceremony styled with florals and an arch') },
-        { title: 'Anniversaries & engagements', text: 'Romantic styling that marks the milestone.', to: '/other-events', image: pic('anniversary.webp', 'Anniversary celebration with romantic styling') },
-        { title: 'VIP dinners', text: 'Refined table settings and styling for exclusive dining.', to: '/other-events', image: pic('vip-dinner.jpg', 'VIP lunch table styled for an exclusive dinner') },
-        { title: 'Gala & cocktail evenings', text: 'Venue styling for upscale evenings and private receptions.', to: '/other-events', image: pic('gala-cocktail.webp', 'Gala and cocktail event venue styling') },
-      ],
-      dappled: true,
+    section('home-hero', 'splitHero', {
+      eyebrow: 'Event design · Styling · Atmosphere',
+      title: 'Where moments find their light.',
+      lead: 'Thoughtfully designed environments for gatherings that deserve to be remembered.',
+      primary: btn('Explore our services', '/services'),
+      secondary: btn('Begin an inquiry', CONTACT_URL),
+      image: pic('design-wedding-arch.jpg', 'A couple exchanging vows beneath a carved wooden arch lined with flowers'),
+      caption: 'A setting made meaningful',
     }),
-    section('home-ribbon', 'marquee', {
-      tone: 'dark',
-      speed: '40',
-      items: [{ text: 'Wedding décor' }, { text: 'Corporate events' }, { text: 'Anniversaries & engagements' }, { text: 'VIP dinners' }, { text: 'Gala evenings' }, { text: 'Baptism décor' }, { text: 'Convocation décor' }, { text: 'Memorial décor' }, { text: 'Interior décor' }, { text: '木漏れ日' }],
+    section('home-meaning', 'meaning', {
+      eyebrow: 'The meaning behind the name',
+      title: 'Like sunlight passing through leaves.',
+      text: 'Komorebi is the quiet beauty of light filtering through a canopy. It is a feeling rather than a formula — a reminder that atmosphere lives in the details, and that the most memorable moments are thoughtfully considered.',
     }),
-    section('home-why', 'story', {
-      image: pic('floral-centerpieces-candles.jpg', 'Floral centrepieces with lit candles on a reception table'),
-      kanji: '木漏れ日',
-      title: 'Why Komorebi?',
-      text: 'Every event has its own story, so every setup we create is customised. From weddings and anniversaries to VIP dinners and corporate events, we shape the colours, textures and light around the people in the room.',
-      principles: [
-        { title: 'Designed for you.', text: 'Concepts built around your occasion, taste and venue, never copied from a catalogue.' },
-        { title: 'Elite styling, end to end.', text: 'Backdrops, florals and tablescapes from one design team.' },
-        { title: 'Care in every detail.', text: 'We design, install and finish each element so the room feels complete.' },
-      ],
-      link: btn('About us', '/about-us'),
+    section('home-felt', 'featureSplit', {
+      layout: 'inset', flip: false, asPageTitle: false,
+      image: pic('design-piano-stage.jpg', 'A pianist and a double bass player in front of a glowing sculpted wooden wall'),
+      eyebrow: 'Considered from the first detail',
+      title: 'Designed to be felt.',
+      lead: 'We bring spaces to life through considered styling, layered textures, light, and a sense of place.',
+      body: 'From an intimate celebration to a large-scale gathering, each environment is shaped around its purpose, its people, and the feeling it should leave behind.',
+      button: btn('Discover our approach', '/about-us'),
     }),
-    section('home-services', 'cardGrid', {
-      eyebrow: 'Our exceptional services',
-      title: 'Creating delight for you.',
-      link: btn('All services', '/services'),
-      items: [
-        { num: '01', title: 'Corporate event décor', text: 'Conferences, launches and award nights styled to leave a lasting impression on your brand and guests.', to: '/corporate-events' },
-        { num: '02', title: 'Wedding décor', text: 'Ceremony and reception décor shaped around your story, from the first look to the last dance.', to: '/weddings' },
-        { num: '03', title: 'Elite private event décor', text: 'Anniversaries, engagements, baptisms, convocations, memorials, VIP dinners and galas with a refined, personal finish.', to: '/services' },
-        { num: '04', title: 'Interior décor', text: 'Elevated styling for homes, offices and showrooms: furnishings, florals and finishing touches chosen for your space.', to: CONTACT_URL },
-      ],
-    }),
-    section('home-signature', 'featureGrid', {
-      tone: 'dark',
-      eyebrow: 'Elite event décor',
-      title: 'Signature décor for every elite occasion.',
-      items: [
-        { title: 'Backdrops & arches', text: 'Custom-designed backdrops and arches that frame the moments everyone photographs.' },
-        { title: 'Floral design', text: 'Arrangements and installations in your palette, from understated to dramatic.' },
-        { title: 'Tablescapes', text: 'Table settings and centrepieces that make the dining room feel complete.' },
-        { title: 'Venue transformation', text: 'Full styling that turns an ordinary hall into the occasion you imagined.' },
-      ],
-    }),
-    section('home-begin', 'cardGrid', {
-      eyebrow: 'Where every celebration begins',
-      title: 'Décor experiences for every occasion.',
-      link: btn('Start planning', CONTACT_URL),
-      items: [
-        { num: '01', title: 'Gala & VIP dinner décor', text: 'Refined styling for exclusive evenings.', to: '/other-events' },
-        { num: '02', title: 'Wedding decorations', text: 'Elegant styling for ceremony and reception.', to: '/weddings' },
-        { num: '03', title: 'Hall decoration', text: 'Full venue transformations, from entrance to dance floor.', to: '/corporate-events' },
-        { num: '04', title: 'Florals & tablescapes', text: 'Arrangements and table styling that finish the room.', to: CONTACT_URL },
-      ],
-    }),
-    section('home-testimonial', 'testimonial', {
-      quote: 'Komorebi exceeded every expectation, delivering a flawlessly executed event that felt intimate, refined and perfectly orchestrated.',
-      by: 'Jessica Harmon · Mississauga',
-      logosLabel: '',
-      logos: [],
-    }),
-    cta('home-cta', 'Crafting elevated event experiences with elegance and intention.', "Designing experiences that inspire starts with a conversation. Tell us about your occasion and we'll take it from there.", 'Get started'),
   ],
 };
 
 const ABOUT = {
   meta: {
-    title: 'About Us',
-    seoTitle: 'About Us — KOMOREBI Elite Décor Studio',
-    seoDescription: 'Our mission, vision and the story behind Komorebi, the Toronto décor studio for weddings, corporate events and celebrations.',
+    title: 'Our Approach',
+    seoTitle: 'Our Approach — KOMOREBI',
+    seoDescription: 'The Komorebi philosophy: every occasion is its own story, designed around its setting, people, purpose and smallest details.',
   },
   sections: [
-    section('ab-hero', 'aboutHero', {
-      eyebrow: 'About Komorebi',
-      title: 'Creating unforgettable celebrations with style and elegance.',
-      lead: 'We design event experiences with creative décor, personal styling and close attention to detail, for gatherings of every size.',
-      image: pic('decorated-event-space.webp', 'A decorated event space by Komorebi'),
+    section('ap-philosophy', 'featureSplit', {
+      layout: 'bleed', flip: false, asPageTitle: true,
+      image: pic('design-tree-lounge.jpg', 'Two people in conversation in armchairs before a carved wooden tree screen lit from behind'),
+      eyebrow: 'The Komorebi philosophy',
+      title: 'Beauty in the in-between.',
+      lead: 'An event is more than a date on a calendar. It is a space, a feeling, and a collection of moments.',
+      body: 'Komorebi approaches each occasion as its own story. We consider the setting, the people, the purpose, and the small details that bring everything into harmony. The result is an environment that feels intentional, welcoming, and distinctly its own.',
+      button: btn('Tell us what you’re imagining', CONTACT_URL),
     }),
-    section('ab-story', 'textColumns', {
-      eyebrow: 'Our story',
-      title: 'Named for the light between leaves.',
-      kanji: '木漏れ日',
-      paragraphs: [
-        'Komorebi is the Japanese word for sunlight filtering through leaves, the shifting pattern of light and shadow you find beneath a tree. It describes what we aim for in every room: warmth, softness and a sense of calm.',
-        'We work with small gatherings and large celebrations alike, including weddings, corporate events and luxury private occasions. Each one gets a theme that reflects the people it is for.',
-      ],
-    }),
-    section('ab-band', 'imageBand', { image: pic('sunlight-through-forest.jpg', 'Morning sunlight filtering through forest leaves'), height: 380 }),
-    section('ab-values', 'valueCards', {
+    section('ap-guides', 'pillars', {
       eyebrow: 'What guides us',
-      title: 'Mission, vision and values.',
+      title: 'Thoughtful by nature.',
+      lead: 'A consistent point of view, with room for every event to be different.',
       items: [
-        { icon: 'sun', title: 'Our mission', text: 'To create memorable celebrations through creativity, elegance and personalised décor, with care for the design, the service and every small detail.' },
-        { icon: 'leaf', title: 'Our vision', text: 'To be a trusted name in event décor, known for original designs, skilled craftsmanship and experiences guests remember.' },
-        { icon: 'people', title: 'Social wellness', text: 'We value skilled artisans, local jobs, safe working conditions and ethical, responsibly sourced materials.' },
+        { title: 'Purpose', text: 'Every design decision begins with the reason people are gathering and what the occasion should communicate.' },
+        { title: 'Atmosphere', text: 'Light, texture, scale, and thoughtful composition work together to shape how a space feels.' },
+        { title: 'Detail', text: 'The smallest elements matter. We bring them together with care so the whole experience feels considered.' },
       ],
     }),
-    cta('ab-cta', "Let's design something together.", "Tell us about the occasion and we'll set up a first conversation."),
   ],
 };
 
@@ -457,26 +384,17 @@ const SERVICES = {
     seoDescription: 'Elite décor for corporate events, weddings, anniversaries, VIP dinners, baptisms, convocations, funerals, government events and interiors.',
   },
   sections: [
-    section('sv-hero', 'pageHero', {
-      variant: 'dark',
-      eyebrow: 'Our services',
-      title: 'Elite décor for every occasion.',
-      lead: 'From corporate events and weddings to government ceremonies, baptisms, convocations and memorials, we design and install décor that is personal, polished and made for the moment.',
-      showChips: true,
-    }),
-    section('sv-grid', 'cardGrid', {
-      eyebrow: 'What we style',
-      title: 'Eight ways we create the room.',
-      link: btn('', '/'),
+    section('sv-mosaic', 'serviceMosaic', {
+      title: 'Our Services',
+      subtitle: 'Thoughtfully designed for every occasion.',
       items: [
-        { num: '01', title: 'Corporate events', text: 'Launches, conferences and award nights styled around your brand.', to: '/corporate-events' },
-        { num: '02', title: 'Weddings', text: 'Ceremony and reception décor shaped around your story.', to: '/weddings' },
-        { num: '03', title: 'Anniversaries & engagements', text: 'Romantic styling that marks the milestone.', to: '/other-events' },
-        { num: '04', title: 'VIP dinners & galas', text: 'Refined table settings and venue styling for upscale evenings.', to: '/other-events' },
-        { num: '05', title: 'Baptism décor', text: 'Soft, reverent styling for christenings and receptions.', to: '/services#baptism' },
-        { num: '06', title: 'Convocation event décor', text: 'Photo backdrops, stage and reception styling for graduations.', to: '/services#convocation' },
-        { num: '07', title: 'Funeral & memorial décor', text: 'Dignified floral tributes, memory tables and calm settings.', to: '/services#funeral' },
-        { num: '08', title: 'Interior décor', text: 'Elevated styling for homes, offices and showrooms.', to: '/services#interior' },
+        { title: 'Weddings', tagline: 'Where forever begins.', to: '/weddings', asIs: true, image: pic('design-card-weddings.jpg', 'A couple beneath a carved wedding arch') },
+        { title: 'Corporate Events', tagline: 'Making every impression count.', to: '/corporate-events', asIs: true, image: pic('design-card-corporate.jpg', 'A carved ivory tree screen') },
+        { title: 'Milestone Events', tagline: 'Honouring life’s meaningful moments.', to: '/other-events', image: pic('decorated-event-space.webp', 'A couple framed by a floral arch') },
+        { title: 'Government Events', tagline: 'Purposeful settings. Lasting impressions.', to: '/services#government', image: pic('government-ceremony.jpg', 'An outdoor government ceremony with flags and a podium') },
+        { title: 'Parties', tagline: 'Celebrate in style.', to: '/other-events', image: pic('vip-events.jpg', 'Guests laughing together at a warmly lit table') },
+        { title: 'Experiential & Retail', tagline: 'Spaces that invite discovery.', to: '/services#interior', image: pic('interior-decor.jpg', 'A styled library interior with leather armchairs') },
+        { title: 'Special Gatherings', tagline: 'Every detail has a place.', to: '/other-events', dark: true, image: pic('corporate-events.jpg', 'Guests seated at round tables at an evening event') },
       ],
     }),
     section('sv-baptism', 'serviceBlock', {
