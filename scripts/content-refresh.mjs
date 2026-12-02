@@ -212,5 +212,8 @@ const events = docs['other-events'];
 events.sections = events.sections.filter((s) => s.id !== 'ev-stage');
 events.sections.splice(events.sections.findIndex((s) => s.id === 'ev-grid') + 1, 0, stage);
 
+// The only Japanese word on the site is the one for Komorebi itself; clear any other that earlier versions left behind.
+for (const doc of Object.values(docs)) for (const sec of doc.sections || []) if (sec.props?.kanji && !/^木漏れ日/.test(sec.props.kanji)) delete sec.props.kanji;
+
 fs.writeFileSync(outFile, JSON.stringify(docs, null, 1));
 console.log(`wrote ${Object.keys(docs).length} documents → ${outFile}`);
