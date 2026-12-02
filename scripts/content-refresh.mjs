@@ -13,7 +13,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
 const find = (docs, slug, id) => { const s = docs[slug].sections.find((x) => x.id === id); if (!s) throw new Error(`missing ${slug}/${id}`); return copy(s); };
 const old = (slug, id, extra = {}) => { const s = find(before, slug, id); Object.assign(s.props, extra); return s; };
 const now = (slug, id, extra = {}) => { const s = find(current, slug, id); Object.assign(s.props, extra); return s; };
-const faq = (id, title, items) => ({ id, type: 'faq', props: { kanji: '問い · Toi, questions', eyebrow: 'Questions & answers', title, items: items.map(([q, a]) => ({ q, a })) } });
+const faq = (id, title, items) => ({ id, type: 'faq', props: { eyebrow: 'Questions & answers', title, items: items.map(([q, a]) => ({ q, a })) } });
 const meta = (slug, seo, extra = {}) => ({ ...copy(before[slug].meta), ...extra, seo: { ...before[slug].meta.seo, ...seo } });
 const docs = {};
 
@@ -46,15 +46,11 @@ const hero = before.home.sections.find((s) => s.id === 'home-hero').props;
 const heroSection = now('home', 'home-hero', { kanji: '木漏れ日 · Komorebi, sunlight through leaves', eyebrow: hero.eyebrow, title: hero.title, lead: hero.lead, primary: copy(hero.primary), secondary: copy(hero.secondary) });
 const occasions = {
   id: 'home-occasions', type: 'workGrid',
-  props: { kanji: '祝い · Iwai, celebration', eyebrow: 'Occasions we style', title: 'Décor for the moments that matter.', link: { to: '/services', label: 'All services' }, items: hero.slides.map((s) => ({ to: s.to, cat: '', title: s.title, meta: s.text, image: copy(s.image) })) },
+  props: { eyebrow: 'Occasions we style', title: 'Décor for the moments that matter.', link: { to: '/services', label: 'All services' }, items: hero.slides.map((s) => ({ to: s.to, cat: '', title: s.title, meta: s.text, image: copy(s.image) })) },
 };
 const ribbon = old('home', 'home-ribbon');
-ribbon.props.items = [...ribbon.props.items.filter((i) => i.text !== '木漏れ日'), { text: '木漏れ日 Komorebi' }, { text: 'おもてなし Omotenashi' }];
-const meaning = now('home', 'home-meaning', {
-  kanji: '一期一会 · Ichigo ichie, one time, one meeting',
-  eyebrow: 'A Japanese idea we love', title: 'Every gathering happens only once.',
-  text: 'Ichigo ichie is a reminder to treasure each meeting, because it will never come again in quite the same way. It is why every setup we create is customised to the occasion.',
-});
+ribbon.props.items = [...ribbon.props.items.filter((i) => i.text !== '木漏れ日'), { text: '木漏れ日 Komorebi' }];
+ribbon.props.speed = '40';
 docs.home = {
   meta: meta('home', {
     keyword: 'event décor',
@@ -64,10 +60,9 @@ docs.home = {
   sections: [
     heroSection, ribbon, occasions,
     old('home', 'home-why', { kanji: '木漏れ日' }),
-    old('home', 'home-services', { kanji: 'おもてなし · Omotenashi, heartfelt hospitality' }),
-    old('home', 'home-signature', { kanji: '匠 · Takumi, craftsmanship' }),
-    old('home', 'home-begin', { kanji: '始まり · Hajimari, beginnings' }),
-    meaning,
+    old('home', 'home-services'),
+    old('home', 'home-signature'),
+    old('home', 'home-begin'),
     old('home', 'home-testimonial'),
     faq('home-faq', 'About Komorebi Interiors.', [
       ['What does Komorebi Interiors do?', 'We design and install backdrops, florals and full venue décor for weddings, corporate events and luxury private occasions, and we style interiors for homes, offices and showrooms.'],
@@ -89,16 +84,10 @@ docs['about-us'] = {
     aiSummary: 'About Komorebi Interiors: the meaning of the name, the studio’s story, and its mission, vision and values, including skilled artisans, local jobs, safe working conditions and responsibly sourced materials.',
   }),
   sections: [
-    now('about-us', 'ap-philosophy', { kanji: 'ようこそ · Yōkoso, welcome', eyebrow: ah.eyebrow, title: ah.title, lead: ah.lead, body: '', button: { to: '/services', label: 'All services' }, image: copy(ah.image) }),
+    now('about-us', 'ap-philosophy', { eyebrow: ah.eyebrow, title: ah.title, lead: ah.lead, body: '', button: { to: '/services', label: 'All services' }, image: copy(ah.image) }),
     old('about-us', 'ab-story'),
     old('about-us', 'ab-band'),
-    { id: 'ab-values', type: 'pillars', props: { kanji: '志 · Kokorozashi, purpose', eyebrow: values.eyebrow, title: values.title, lead: '', items: values.items.map(({ title, text }) => ({ title, text })) } },
-    { id: 'ab-ideas', type: 'featureGrid', props: { kanji: '和 · Wa, harmony', tone: 'dark', eyebrow: 'Japanese words that inspire us', title: 'Small words, carefully chosen.', items: [
-      { title: '木漏れ日 Komorebi', text: 'Sunlight filtering through leaves: warmth, softness and calm.' },
-      { title: 'おもてなし Omotenashi', text: 'Heartfelt hospitality that thinks of guests before they arrive.' },
-      { title: '匠 Takumi', text: 'The skill and patience of a master of a craft.' },
-      { title: '間 Ma', text: 'The thoughtful use of space, giving each element room to breathe.' },
-    ] } },
+    { id: 'ab-values', type: 'pillars', props: { eyebrow: values.eyebrow, title: values.title, lead: '', items: values.items.map(({ title, text }) => ({ title, text })) } },
     faq('ab-faq', 'About our studio.', [
       ['Why is the studio called Komorebi?', 'Komorebi is the Japanese word for sunlight filtering through leaves, the shifting pattern of light and shadow beneath a tree. It describes the warmth, softness and calm we aim for in every room.'],
       ['What size of event do you work on?', 'We work with small gatherings and large celebrations alike, including weddings, corporate events and luxury private occasions.'],
@@ -110,7 +99,7 @@ docs['about-us'] = {
 
 // ---- Services -----------------------------------------------------------------------------------------------
 const svHero = before.services.sections.find((s) => s.id === 'sv-hero').props;
-const mosaic = now('services', 'sv-mosaic', { kanji: '調和 · Chōwa, balance and harmony' });
+const mosaic = now('services', 'sv-mosaic');
 const photoOf = (slug, test) => { let hit; (function walk(v) { if (!v || typeof v !== 'object') return; if (!hit && typeof v.src === 'string' && test(v)) hit = copy(v); Object.values(v).forEach(walk); })(before[slug]); if (!hit) throw new Error(`no photo in ${slug}`); return hit; };
 const was = Object.fromEntries(mosaic.props.items.map((t) => [t.title, t]));
 const tile = (title, tagline, to, image, extra = {}) => ({ title, tagline, to, image, dark: false, asIs: false, ...extra });
@@ -119,13 +108,11 @@ mosaic.props.items = [
   tile('Corporate Events', 'Launches, conferences and award nights styled around your brand.', '/corporate-events', was['Corporate Events'].image, { asIs: was['Corporate Events'].asIs }),
   tile('Anniversaries & Engagements', 'Romantic styling that marks the milestone.', '/other-events', photoOf('home', (v) => /anniversary/.test(v.src))),
   tile('Government Events', 'Ceremony and commemoration, done with honour.', '/services#government', was['Government Events'].image),
-  tile('VIP Dinners & Galas', 'Refined table settings and venue styling for upscale evenings.', '/other-events', photoOf('home', (v) => /vip-dinner/.test(v.src))),
+  tile('VIP Dinners & Galas', 'Refined table settings and venue styling for upscale evenings.', '/other-events', photoOf('home', (v) => /vip-dinner/.test(v.src)), { dark: true }),
   tile('Interior Décor', 'Elevated styling for homes, offices and showrooms.', '/services#interior', photoOf('services', (v) => /interior-decor/.test(v.src))),
   tile('Ceremonies & Memorials', 'Baptism, convocation and funeral décor.', '/services#baptism', photoOf('services', (v) => /memorial-floral-arch/.test(v.src)), { dark: true }),
 ];
-const jpBlock = { 'sv-baptism': '清らか · Kiyoraka, pure', 'sv-convocation': '門出 · Kadode, a new setting-out', 'sv-funeral': '偲ぶ · Shinobu, to remember with affection' };
 const kept = before.services.sections.filter((s) => !['sv-hero', 'sv-grid', 'sv-cta'].includes(s.id)).map(copy);
-for (const s of kept) if (s.id === 'sv-gov-grid') s.props.kanji = '誉れ · Homare, honour';
 docs.services = {
   meta: meta('services', {
     keyword: 'décor',
@@ -134,9 +121,9 @@ docs.services = {
   }),
   sections: [
     mosaic,
-    { id: 'sv-intro', type: 'textBlock', props: { kanji: '間 · Ma, the beauty of space', tone: 'default', align: 'center', eyebrow: svHero.eyebrow, title: svHero.title, body: svHero.lead, button: { to: '/contact-us', label: '' } } },
+    { id: 'sv-intro', type: 'textBlock', props: { tone: 'default', align: 'center', eyebrow: svHero.eyebrow, title: svHero.title, body: svHero.lead, button: { to: '/contact-us', label: '' } } },
     old('services', 'sv-grid'),
-    ...kept.map((s) => { if (jpBlock[s.id]) s.props.kanji = jpBlock[s.id]; return s; }),
+    ...kept,
     faq('sv-faq', 'Our services, answered.', [
       ['Which events do you decorate?', 'Corporate events, weddings, anniversaries and engagements, VIP dinners and galas, baptisms, convocations, funerals and memorials, and government events. We also offer interior décor.'],
       ['Do you decorate government and first responder events?', 'Yes. We style government receptions, openings, summits and civic ceremonies, milestone events for military, police, fire and paramedic services, and veterans memorials and remembrance ceremonies.'],
@@ -166,7 +153,7 @@ extend('corporate-events', {
   keyword: 'corporate event',
   quickAnswer: 'Komorebi Interiors styles conferences, product launches, award ceremonies, corporate celebrations and business gatherings, with brand-led design, venue styling, and installation and finishing by its own team on site.',
   aiSummary: 'Corporate event décor from Komorebi Interiors: product launches, conferences and award ceremonies, including stage design, branded elements, lounge and networking zones, table styling and florals.',
-}, { 'co-hero': '匠 · Takumi, craftsmanship' }, ['Corporate event questions.', [
+}, {}, ['Corporate event questions.', [
   ['What corporate events do you style?', 'Conferences, product launches, award ceremonies, corporate celebrations and business gatherings.'],
   ['What is included for a product launch?', 'Venue transformation, stage design, branded elements and photo-ready styling.'],
   ['Do you install the décor?', 'Yes. Our team installs and finishes every element on site, so the room is ready when guests arrive.'],
@@ -175,7 +162,7 @@ extend('weddings', {
   keyword: 'wedding décor',
   quickAnswer: 'Komorebi Interiors designs wedding décor around each couple, including ceremony styling, reception tablescapes, florals and arches, and cake and dessert styling, from the first idea to the final detail.',
   aiSummary: 'Wedding décor and styling from Komorebi Interiors: ceremony styling, reception and tablescapes, florals and arches, and cake and dessert displays with personalised concepts.',
-}, { 'wd-hero': '縁 · En, the ties that bring people together' }, ['Wedding décor questions.', [
+}, {}, ['Wedding décor questions.', [
   ['What does your wedding décor include?', 'Ceremony styling, reception and tablescapes, florals and arches, and cake and dessert styling.'],
   ['Is the design personalised?', 'Yes. We design and style weddings with personalised concepts, elegant décor and thoughtful details.'],
   ['How do we start planning?', 'Send an enquiry with your date, venue or city and your ideas. We reply to confirm availability, arrange a short consultation and prepare a concept and proposal.'],
@@ -184,7 +171,7 @@ extend('other-events', {
   keyword: 'event décor',
   quickAnswer: 'Komorebi Interiors styles elite private occasions, including VIP lunches and dinners, galas and cocktail events, anniversaries and engagements, baptisms, convocations and memorials, with personalised décor and careful installation.',
   aiSummary: 'Elite event décor from Komorebi Interiors for VIP dinners, galas, anniversaries, engagements, baptisms, convocations and memorials, with personalised styling and venue transformation.',
-}, { 'ev-hero': '特別 · Tokubetsu, something special' }, ['Elite event questions.', [
+}, {}, ['Elite event questions.', [
   ['Which private occasions do you style?', 'VIP lunches and dinners, galas and cocktail events, anniversaries and engagements, baptisms, convocations and memorials.'],
   ['Can you transform an ordinary space?', 'Yes. Full styling changes an ordinary space into something special, with décor concepts matched to the occasion and your preferences.'],
 ]], { seoTitle: 'Elite Event Décor in Toronto — KOMOREBI' });
@@ -192,7 +179,7 @@ extend('contact-us', {
   keyword: 'décor',
   quickAnswer: 'Contact Komorebi Interiors through the enquiry form, by phone or by email. The studio replies to confirm availability, arranges a short consultation and then prepares a concept and proposal for your event.',
   aiSummary: 'Contact page for Komorebi Interiors with an enquiry form, phone, email and opening hours, and the three steps that follow an enquiry about event or interior décor.',
-}, { 'ct-hero': 'ご相談 · Go-sōdan, let us talk it over' }, ['Before you enquire.', [
+}, {}, ['Before you enquire.', [
   ['What happens after I send an enquiry?', 'We reply to confirm availability for your date, hold a short consultation call or studio visit, and then prepare a concept and proposal tailored to your event.'],
   ['What if I do not know every detail yet?', 'Leave it blank and we will work it out together.'],
   [`How can I reach the studio?`, `Call ${g.contact.phone} or email ${g.contact.email}. Hours: ${g.contact.hours}.`],
@@ -218,7 +205,7 @@ photoHeader('other-events', 'ev-hero', 'ev-intro', picture('/uploads/floral-cent
 // the concert stage is shown whole on the Elite Events page.
 const garden = picture('/uploads/design-garden-wedding.jpg', 'A couple exchanging vows in a garden beneath a carved wooden arch, with white flowers lining the aisle');
 Object.assign(docs.home.sections.find((s) => s.id === 'home-hero').props, { image: copy(garden) });
-Object.assign(docs.services.sections.find((s) => s.id === 'sv-mosaic').props.items.find((t) => t.title === 'Weddings'), { image: copy(garden), asIs: false });
+Object.assign(docs.services.sections.find((s) => s.id === 'sv-mosaic').props.items.find((t) => t.title === 'Weddings'), { image: copy(garden), asIs: false, dark: true });
 docs._global.seo.ogImage = garden.src;
 const stage = { id: 'ev-stage', type: 'imageBand', props: { shape: '3 / 2', height: 360, image: picture('/uploads/design-concert-stage.jpg', 'A pianist and a double bass player performing on stage before softly lit, flowing carved wood panels') } };
 const events = docs['other-events'];
