@@ -13,6 +13,7 @@ import Users from './pages/Users.jsx';
 import SiteSettings from './pages/SiteSettings.jsx';
 import SeoSettings from './pages/SeoSettings.jsx';
 import CodeSettings from './pages/CodeSettings.jsx';
+import SiteMode from './pages/SiteMode.jsx';
 
 function Guard() {
   const { user, ready } = useAuth();
@@ -36,6 +37,7 @@ export default function AdminApp() {
           <Route path="users" element={<Users />} />
           <Route path="settings" element={<SiteSettings />} />
           <Route path="seo" element={<SeoSettings />} />
+          <Route path="mode" element={<SiteMode />} />
           <Route path="code" element={<CodeSettings />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

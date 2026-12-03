@@ -13,6 +13,7 @@ const NAV = [
   { to: '/leads', label: 'Leads', icon: '✉' },
   { to: '/users', label: 'Users', icon: '☺', admin: true },
   { to: '/settings', label: 'Site settings', icon: '⚙' },
+  { to: '/mode', label: 'Site mode', icon: '⏻' },
 ];
 
 function Sidebar({ onNavigate }) {

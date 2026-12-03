@@ -54,6 +54,11 @@ export async function migrate() {
       created_at timestamptz not null default now()
     );
     alter table komorebi_media add column if not exists data bytea;
+    create table if not exists komorebi_settings (
+      key text primary key,
+      value jsonb not null,
+      updated_at timestamptz not null default now()
+    );
   `);
 }
 

@@ -50,7 +50,7 @@ const occasions = {
 };
 const ribbon = old('home', 'home-ribbon');
 ribbon.props.items = [...ribbon.props.items.filter((i) => i.text !== '木漏れ日'), { text: '木漏れ日 Komorebi' }];
-ribbon.props.speed = '40';
+ribbon.props.speed = '20';
 docs.home = {
   meta: meta('home', {
     keyword: 'event décor',

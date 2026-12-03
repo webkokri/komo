@@ -167,3 +167,11 @@ select.sc-control { color-scheme: dark; }
 .sc-checks small { display: block; color: var(--dim); font-size: 12.5px; margin-top: 1px; }
 .sc-checkgroup { margin: 18px 0 4px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
 .sc-table select { min-width: 110px; }
+
+/* site mode */
+.sc-badge--red { color: var(--bad); border-color: rgba(252,165,165,.25); background: rgba(239,68,68,.1); }
+.sc-modeopt { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.sc-modeopt.is-on { border-color: rgba(255,255,255,.4); background: var(--panel); }
+.sc-modeopt input { margin-top: 3px; }
+.sc-modeopt span { display: grid; gap: 2px; }
+.sc-modeopt small { font-size: 13px; color: var(--dim); }

@@ -280,3 +280,77 @@ body, .hero, .section--sand { background: var(--paper); }
 .text-block--center .text-block__head, .text-block--center .text-block__body { align-items: center; }
 .text-block--split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(32px, 6vw, 96px); align-items: center; }
 @media (max-width: 900px) { .text-block--split { grid-template-columns: 1fr; } }
+
+/* ---- Site status page (welcome / maintenance / suspended): the supplied artwork, 1672 × 941 ---- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.status { position: fixed; inset: 0; overflow: hidden; background: #0c1208; }
+.scene {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: max(100vw, calc(100dvh * 1672 / 941)); aspect-ratio: 1672 / 941; container-type: inline-size;
+  background-size: 100% 100%; color: #e9dfc6; opacity: 0; transition: opacity .5s ease; font-family: 'Cormorant Garamond', 'Newsreader', Georgia, serif;
+}
+/* the scene (wall, table, telephone) shows all at once when its pictures have loaded */
+.is-ready .scene { opacity: 1; }
+
+/* the lamps: a warm glow that swells and fades, and a dark veil that dims the bulb in step (both blend into the artwork) */
+.lamps { position: absolute; inset: 0; pointer-events: none; }
+.lamp { position: absolute; width: var(--s); aspect-ratio: 1; margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); }
+.lamp::before, .lamp::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.lamp::before { background: radial-gradient(circle, rgba(255, 214, 140, .38) 0%, rgba(255, 190, 100, .15) 34%, transparent 68%); mix-blend-mode: screen; animation: lamp-glow var(--t) ease-in-out var(--dl) infinite; }
+.lamp::after { background: radial-gradient(circle, rgba(10, 7, 2, .85) 0%, rgba(10, 7, 2, .5) 28%, transparent 56%); mix-blend-mode: multiply; animation: lamp-dim var(--t) ease-in-out var(--dl) infinite; }
+@keyframes lamp-glow { 0%, 100% { opacity: 1; } 30% { opacity: .82; } 55% { opacity: .94; } 78% { opacity: .86; } }
+@keyframes lamp-dim { 0%, 100% { opacity: 0; } 30% { opacity: calc(.3 * var(--k)); } 55% { opacity: calc(.1 * var(--k)); } 78% { opacity: calc(.22 * var(--k)); } }
+/* the gold table stands in the middle of the floor */
+.scene__table { position: absolute; left: 50%; top: 52.6%; height: 45.7%; width: auto; aspect-ratio: 1000 / 1139; transform: translateX(-50%); user-select: none; }
+.scene__table > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the polished floor reaches back under the table, so even its back legs stand on it (the floor strip of the artwork, stretched up and faded at the edges) */
+.scene__floor { position: absolute; left: 50%; top: 83%; width: 36cqw; height: 17%; transform: translateX(-50%); background-size: 100cqw 157.6cqw; background-position: -32cqw -148cqw; background-repeat: no-repeat; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 52%, transparent 100%); mask-image: radial-gradient(ellipse 50% 62% at 50% 64%, #000 52%, transparent 100%); }
+/* the table's shadow lies on the floor around its feet */
+.table-shadow { position: absolute; left: 50%; top: 90%; width: 150%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, .4) 38%, transparent 70%); filter: blur(7px); }
+/* a soft shadow under every foot, so the table stands on the floor */
+.foot { position: absolute; width: 16%; height: 3.2%; margin: -1.6% 0 0 -8%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .5) 45%, transparent 72%); filter: blur(2px); }
+/* the telephone stands on the glass top */
+.scene__phone { position: absolute; left: 43.75%; top: 40.1%; width: 12.5%; aspect-ratio: 700 / 635; filter: drop-shadow(.15cqw .3cqw .35cqw rgba(0, 0, 0, .65)); user-select: none; }
+.scene__phone img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene__handset { transform-origin: 50% 17%; }
+/* ringing: only the handset shakes, in two quick bursts and a beat of rest, repeated while the class is on */
+.scene__phone.is-ringing .scene__handset { animation: handset-ring .9s ease-in-out infinite; }
+@keyframes handset-ring {
+  0%, 62%, 100% { transform: rotate(0) translateY(0); }
+  4% { transform: rotate(-2.6deg) translateY(-.08cqw); } 10% { transform: rotate(2.6deg) translateY(-.04cqw); }
+  16% { transform: rotate(-2.6deg) translateY(-.08cqw); } 22% { transform: rotate(2.6deg) translateY(-.04cqw); }
+  28% { transform: rotate(-2.2deg); } 34% { transform: rotate(2.2deg); }
+  40% { transform: rotate(-1.8deg); } 46% { transform: rotate(1.8deg); }
+  54% { transform: rotate(-.9deg); } 58% { transform: rotate(.9deg); }
+}
+
+/* the wording floats above the table like a faint fog: pale, glowing, a little soft */
+.scene__fog { position: absolute; left: 50%; top: 7.5%; width: min(60cqw, 120vw); height: 22%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(236, 226, 200, .16) 0%, rgba(236, 226, 200, .06) 45%, transparent 70%); filter: blur(14px); }
+.scene__title, .scene__sub { position: absolute; left: 50%; width: min(70cqw, 96vw); margin: 0; transform: translateX(-50%); text-align: center; text-transform: uppercase; font-weight: 500; line-height: 1; }
+.scene__title .ch, .scene__sub .ch { color: rgba(240, 232, 212, .62); text-shadow: 0 0 .7cqw rgba(255, 246, 220, .55), 0 0 2cqw rgba(255, 238, 195, .38), 0 0 4cqw rgba(255, 238, 195, .2); }
+.scene__title { top: 13%; font-size: min(var(--fs, 4.4cqw), calc(86vw / (var(--len, 7) * 1.3))); letter-spacing: .47em; text-indent: .47em; }
+.scene__sub { top: 22%; font-size: min(var(--fs, 1.7cqw), calc(86vw / (var(--len, 12) * 1.25))); letter-spacing: .6em; text-indent: .6em; font-weight: 400; line-height: 1.5; }
+.scene__extra { position: absolute; right: 3cqw; bottom: 2.4%; width: min(60vw, 34cqw); display: grid; justify-items: end; gap: 6px; text-align: right; font-size: max(12px, 1cqw); letter-spacing: .12em; color: rgba(236, 226, 200, .6); opacity: 0; }
+.scene__extra p { margin: 0; }
+.scene__extra a { color: inherit; text-underline-offset: 4px; }
+.scene__extra strong { font-weight: 500; }
+.is-ready .scene__extra { animation: fade-in 1s ease var(--d, 3s) forwards; }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* each letter drifts in out of the fog, one after another; --d is its delay */
+.ch { display: inline-block; opacity: 0; text-indent: 0; }
+.word { display: inline-block; white-space: nowrap; }
+.ch--space { width: .55em; opacity: 1; animation: none !important; }
+.is-ready .ch { animation: letter-in 1.4s ease var(--d, 0s) forwards; }
+@keyframes letter-in { from { opacity: 0; transform: translateY(.3em); filter: blur(8px); } to { opacity: 1; transform: none; filter: blur(.5px); } }
+@media (prefers-reduced-motion: reduce) {
+  .scene__phone.is-ringing .scene__handset { animation: none; }
+  .lamp::before, .lamp::after { animation: none; }
+  .lamp::after { opacity: 0; }
+  .is-ready .ch, .is-ready .scene__extra { animation: none; opacity: 1; }
+}
+.mode-banner { position: fixed; z-index: 9999; left: 0; right: 0; bottom: 0; padding: 10px 16px; background: #1d2a1d; color: #fff; font-size: 13px; text-align: center; }
+.mode-banner a { color: #e9d59a; margin-left: 10px; }

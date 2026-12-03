@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { importDiskUploads, migrate, pool } from './db.js';
 import { clearSession, rateLimit, readSession, requireEditor, setSession } from './session.js';
 import * as cms from './cms.js';
+import { publicMode, readMode, writeMode } from './mode.js';
 import { GLOBAL } from '../../src/cms/defaults.js';
 import { buildLlms, buildLlmsFull, buildRobots, buildSitemap, withSeoDefaults } from '../../src/cms/seo.js';
 
@@ -109,6 +110,25 @@ api.delete('/session', (req, res) => {
   clearSession(res);
   res.json({ user: null });
 });
+
+// ---- Site mode ----------------------------------------------------------------------------
+// Public: the website asks this on every visit. Never cached, so a change shows up at once.
+api.get('/site-mode', wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json(publicMode(await readMode()));
+}));
+
+const adminOnly = (req, res, next) => (req.user.role === 'admin' ? next() : res.status(403).json({ error: 'Only admins can change the site mode.' }));
+
+api.get('/admin/site-mode', requireEditor, wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ settings: await readMode() });
+}));
+
+api.put('/admin/site-mode', requireEditor, adminOnly, wrap(async (req, res) => {
+  if (req.body?.mode && !['live', 'coming-soon', 'maintenance', 'suspended'].includes(req.body.mode)) return res.status(400).json({ error: 'Unknown mode.' });
+  res.json({ settings: await writeMode(req.body, req.user) });
+}));
 
 // ---- Pages ------------------------------------------------------------------------------
 // Visitors get the published doc. Signed-in editors also get their unpublished draft.
@@ -222,7 +242,11 @@ const sendText = (res, type, body) => {
   res.send(body);
 };
 const SEO_FILES = {
-  'robots.txt': async () => ['text/plain', buildRobots((await siteData()).global)],
+  // While the site is not live, search engines are told to stay away.
+  'robots.txt': async () => {
+    if ((await readMode()).mode !== 'live') return ['text/plain', 'User-agent: *\nDisallow: /\n'];
+    return ['text/plain', buildRobots((await siteData()).global)];
+  },
   'sitemap.xml': async () => { const d = await siteData(); return ['application/xml', buildSitemap(d.global, d.pages, { assetBase: ASSET_BASE() })]; },
   'llms.txt': async () => { const d = await siteData(); return ['text/plain', buildLlms(d.global, d.pages)]; },
   'llms-full.txt': async () => { const d = await siteData(); return ['text/plain', buildLlmsFull(d.global, d.pages)]; },
@@ -288,6 +312,9 @@ api.delete('/media/:id', requireEditor, wrap(async (req, res) => {
 api.post('/enquiries', rateLimit({ windowMs: 60_000, max: 5 }), wrap(async (req, res) => {
   const { website, ...fields } = req.body || {};
   if (website) return res.json({ ok: true }); // honeypot: bots fill hidden fields
+  // "Coming soon" collects emails; maintenance and suspended pause the form.
+  const { mode } = await readMode();
+  if (mode === 'maintenance' || mode === 'suspended') return res.status(503).json({ error: 'The website is not taking messages right now. Please try again later.' });
   const name = String(fields.name || '').slice(0, 200);
   const email = String(fields.email || '').slice(0, 200);
   if (!name || !/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ error: 'Please enter your name and a valid email.' });

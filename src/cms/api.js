@@ -59,3 +59,8 @@ export const deleteUser = (id) => request(`/admin/users/${id}`, { method: 'DELET
 export const updateMedia = (id, alt) => request(`/media/${id}`, { method: 'PATCH', body: { alt } });
 export const apiUrl = (path) => BASE + path;
 export const rebuildSite = () => request('/seo/rebuild', { method: 'POST' });
+
+// ---- Site mode (live / coming soon / maintenance / suspended) ----
+export const getSiteMode = () => request('/site-mode');
+export const getSiteModeSettings = () => request('/admin/site-mode').then((r) => r.settings);
+export const saveSiteMode = (settings) => request('/admin/site-mode', { method: 'PUT', body: settings }).then((r) => r.settings);
