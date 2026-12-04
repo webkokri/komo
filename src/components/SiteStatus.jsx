@@ -137,7 +137,7 @@ export default function SiteStatus({ info }) {
           <img className="scene__phone-body" src={PHONE} width="700" height="635" alt="" decoding="async" />
           <img className="scene__handset" src={HANDSET} width="700" height="635" alt="" decoding="async" />
         </div>
-        <div className="scene__fog" aria-hidden="true" />
+        <div className="scene__fog" aria-hidden="true" style={{ '--sd': `${Math.max(0, START - 0.5).toFixed(2)}s`, '--st': `${(doneAt - START + 2.2).toFixed(2)}s` }} />
         <h1 className="scene__title" aria-label={info.title} style={{ '--fs': size(info.title, 3.3, 1.6, 9), '--len': info.title.length }}>{letters(info.title, START, stepT)}</h1>
         <p className="scene__sub" aria-label={info.message} style={{ '--fs': size(info.message, 1.5, 0.9, 14), '--len': info.message.length }}>{letters(info.message, subFrom, stepS)}</p>
 
