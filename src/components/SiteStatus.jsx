@@ -9,6 +9,7 @@ import HANDSET from '../assets/welcome/welcome-handset.webp';
 import INVITE_BACK from '../assets/welcome/invite-back.webp';
 import INVITE_LETTER from '../assets/welcome/invite-letter.webp';
 import INVITE_FLAP from '../assets/welcome/invite-flap.webp';
+import INVITE_GEM from '../assets/welcome/invite-gem.webp';
 import INVITE_SHADE from '../assets/welcome/invite-shade.webp';
 import INVITE_FRONT from '../assets/welcome/invite-front.webp';
 
@@ -84,12 +85,24 @@ function letters(text, from, step) {
 // The invitation on the table is the supplied envelope, cut into four layers that stack exactly: the inside, the card, the top flap, the lace front.
 // Three seconds after the scene has appeared the flap lifts away and the card slides up out of the envelope until INVITED shows.
 const OPEN_AFTER = 3000;
-const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_SHADE, INVITE_FRONT];
+const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_SHADE, INVITE_FRONT, INVITE_GEM];
+
+// The crystal that rests behind the envelope. Now and then a facet catches the light (x, y = where, as a share of the stone; t = seconds between glints; o = offset).
+const GLINTS = [
+  { x: 12, y: 30, t: 7.3, o: 1.1 }, { x: 25, y: 29, t: 9.1, o: 4.6 }, { x: 43, y: 41, t: 8.2, o: 2.4 },
+  { x: 51, y: 61, t: 10.4, o: 6.8 }, { x: 45, y: 11, t: 11.3, o: 3.5 }, { x: 38, y: 86, t: 8.8, o: 7.7 },
+];
 
 function Invitation({ open }) {
   return (
     <div className={`scene__env ${open ? 'is-open' : ''}`} aria-hidden="true">
       <span className="env__shadow" />
+      <span className="env__gemshadow" />
+      <div className="env__gem">
+        <img src={INVITE_GEM} width="520" height="700" alt="" decoding="async" />
+        <span className="env__sheen" style={{ WebkitMaskImage: `url(${INVITE_GEM})`, maskImage: `url(${INVITE_GEM})` }} />
+        {GLINTS.map((g, i) => <span key={i} className="glint" style={{ left: `${g.x}%`, top: `${g.y}%`, '--t': `${g.t}s`, '--dl': `-${g.o}s` }} />)}
+      </div>
       <div className="env__stack">
         <img className="env__back" src={INVITE_BACK} width="1000" height="780" alt="" decoding="async" />
         <div className="env__clip"><img className="env__letter" src={INVITE_LETTER} width="1000" height="780" alt="" decoding="async" /></div>
