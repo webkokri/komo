@@ -89,8 +89,8 @@ const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_SHADE, INVITE_FR
 
 // The crystal that rests behind the envelope. Now and then a facet catches the light (x, y = where, as a share of the stone; t = seconds between flashes; o = offset).
 const GLINTS = [
-  { x: 45, y: 19, t: 4.3, o: 0.8 }, { x: 35, y: 34, t: 5.6, o: 2.9 }, { x: 19, y: 23, t: 3.7, o: 1.6 },
-  { x: 55, y: 26, t: 6.4, o: 4.2 }, { x: 28, y: 43, t: 4.9, o: 3.4 }, { x: 50, y: 40, t: 5.2, o: 0.2 },
+  { x: 28, y: 28, t: 4.3, o: 0.8 }, { x: 38, y: 48, t: 5.6, o: 2.9 }, { x: 20, y: 55, t: 3.7, o: 1.6 },
+  { x: 45, y: 30, t: 6.4, o: 4.2 }, { x: 32, y: 70, t: 4.9, o: 3.4 }, { x: 48, y: 60, t: 5.2, o: 0.2 },
 ];
 
 function Invitation({ open }) {
@@ -99,7 +99,7 @@ function Invitation({ open }) {
       <span className="env__shadow" />
       <span className="env__gemshadow" />
       <div className="env__gem">
-        <img src={INVITE_GEM} width="520" height="700" alt="" decoding="async" />
+        <img src={INVITE_GEM} width="412" height="333" alt="" decoding="async" />
         <span className="env__sheen" style={{ WebkitMaskImage: `url(${INVITE_GEM})`, maskImage: `url(${INVITE_GEM})` }} />
         {GLINTS.map((g, i) => <span key={i} className="glint" style={{ left: `${g.x}%`, top: `${g.y}%`, '--t': `${g.t}s`, '--dl': `-${g.o}s` }} />)}
       </div>
