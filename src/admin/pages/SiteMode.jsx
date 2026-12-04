@@ -12,7 +12,7 @@ const MODES = [
 
 const TEMPLATES = [
   { key: 'phone', label: 'Telephone', text: 'A gold telephone stands on the table and rings every few seconds.' },
-  { key: 'invitation', label: 'Invitation', text: 'A sealed envelope lies on the table. Three seconds after the page loads it opens and the card slides up with “INVITED”.' },
+  { key: 'invitation', label: 'Invitation', text: 'A sealed envelope lies on the table. Three seconds after the page loads it opens and the card slides up, reading “INVITED”.' },
 ];
 
 export default function SiteMode() {
@@ -60,9 +60,9 @@ export default function SiteMode() {
         </div>
       </Card>
 
-      {s.mode === 'coming-soon' && (
+      {s.mode !== 'live' && (
         <Card className="sc-mt">
-          <CardHeader title="Template" description="How the Coming soon page looks. Both keep the same room, table, lamps and wording." />
+          <CardHeader title="Template" description={`How the “${MODES.find((m) => m.key === s.mode).label}” page looks. Both keep the same room, table, lamps and wording, and you can change it at any time.`} />
           <div className="sc-form">
             {TEMPLATES.map((t) => (
               <label key={t.key} className={cx('sc-modeopt', (s.template || 'phone') === t.key && 'is-on')}>

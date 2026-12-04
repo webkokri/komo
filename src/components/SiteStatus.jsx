@@ -107,7 +107,7 @@ export default function SiteStatus({ info }) {
   const [ready, setReady] = useState(false);
   const [ringing, setRinging] = useState(false);
   const [open, setOpen] = useState(false);
-  const invite = info.mode === 'coming-soon' && info.template === 'invitation'; // the other Coming soon template
+  const invite = info.template === 'invitation'; // the other template (any notice page: Coming soon, Maintenance or Suspended)
 
   // Search engines should not index a closed site.
   useEffect(() => {
