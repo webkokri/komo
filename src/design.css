@@ -356,9 +356,9 @@ body, .hero, .section--sand { background: var(--paper); }
 /* the card only ever shows above the envelope or inside its opening, never outside its sides or below it */
 .env__clip { clip-path: polygon(.9% -52%, 81.1% -52%, 81.1% 12.9%, 98.2% 82.8%, 98.1% 85.3%, 20.3% 98.7%, 19.1% 98.5%, 14.6% 82.4%, 7.8% 50.6%, 1.2% 22.2%); }
 /* the crystal behind the envelope (cut from the same picture), its glow on the glass, a slow sheen across it and a few glints */
-.env__gem { position: absolute; left: -20%; top: 38.4%; width: 54%; height: 56%; filter: brightness(.95) sepia(.1); pointer-events: none; }
+.env__gem { position: absolute; left: -17%; top: 46.7%; width: 46%; height: 47.7%; filter: brightness(.95) sepia(.1); pointer-events: none; }
 .env__gem img { display: block; width: 100%; height: 100%; }
-.env__gemshadow { position: absolute; left: -17%; top: 91%; width: 44%; height: 8%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .5), transparent 70%); filter: blur(3px); }
+.env__gemshadow { position: absolute; left: -14%; top: 91.5%; width: 38%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0, 0, 0, .5), transparent 70%); filter: blur(3px); }
 .env__sheen { position: absolute; inset: 0; mix-blend-mode: screen; background: linear-gradient(112deg, transparent 38%, rgba(255, 244, 214, .5) 50%, transparent 62%) 160% 0 / 300% 100% no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; animation: gem-sheen 11s ease-in-out infinite; }
 @keyframes gem-sheen { 0%, 70% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
 .glint { position: absolute; width: 2.8cqw; aspect-ratio: 1; margin: -1.4cqw 0 0 -1.4cqw; mix-blend-mode: screen; opacity: 0; animation: glint var(--t) ease-in-out var(--dl) infinite; }
