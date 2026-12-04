@@ -31,7 +31,7 @@ const bez = (p0, c1, c2, p3, t) => {
 };
 
 /** One pair of wings (the other pair is this one mirrored). Coordinates are in a 200 × 200 box, body on x = 100. */
-function Wing({ grad, hair }) {
+function Wing({ grad, hair, sheen }) {
   const fore = 'M103 96 C112 66 140 30 186 26 C197 25 194 44 186 62 C176 86 150 102 108 108 Z';
   const hind = 'M104 104 C138 98 170 104 172 128 C173 154 138 172 114 152 C104 142 102 120 104 104 Z';
   return (
@@ -40,7 +40,9 @@ function Wing({ grad, hair }) {
       <path d={fore} fill={`url(#${grad})`} />
       <path d={hind} fill={`url(#${hair})`} />
       <path d={fore} fill={`url(#${hair})`} />
-      <g fill="none" stroke="#1a1008" strokeWidth="1.5" strokeLinecap="round" opacity=".85">
+      <path d={hind} fill={`url(#${sheen})`} />
+      <path d={fore} fill={`url(#${sheen})`} />
+      <g fill="none" stroke="#5a3b08" strokeWidth="1.5" strokeLinecap="round" opacity=".85">
         <path d="M106 100 C130 78 156 52 180 34" />
         <path d="M106 102 C134 88 162 70 186 52" />
         <path d="M107 104 C134 98 160 90 178 76" />
@@ -49,11 +51,11 @@ function Wing({ grad, hair }) {
         <path d="M106 112 C124 126 140 140 152 152" />
         <path d="M105 106 C124 104 146 106 164 112" />
       </g>
-      <g fill="none" stroke="#150d06" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke="#6b4608" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
         <path d="M186 26 C197 25 194 44 186 62 C176 86 150 102 108 108" />
         <path d="M104 104 C138 98 170 104 172 128 C173 154 138 172 114 152" />
       </g>
-      <g fill="#fff6e2">
+      <g fill="#fff3c4">
         {[[188, 38], [185, 52], [179, 66], [168, 80], [152, 93]].map(([x, y]) => <circle key={`f${x}`} cx={x} cy={y} r="1.9" />)}
         {[[167, 131], [162, 146], [150, 156], [133, 156]].map(([x, y]) => <circle key={`h${x}`} cx={x} cy={y} r="1.7" />)}
       </g>
@@ -77,6 +79,7 @@ export default function Butterfly() {
   const id = useId().replace(/:/g, '');
   const grad = `bf-g-${id}`;
   const hair = `bf-h-${id}`;
+  const sheen = `bf-s-${id}`;
 
   useEffect(() => {
     const el = ref.current, rig = rigRef.current;
@@ -94,7 +97,7 @@ export default function Butterfly() {
     };
 
     // position on screen, depth z, and how it is turned: heading (compass), bank (roll into a turn), pitch (nose up or toward us)
-    let pos = [-90, rand(160, 460)]; let z = 0.55; let heading = 90; let bank = 0; let pitch = -8; let air = 1; // air: 1 flying, ~0 sitting
+    let pos = [-90, rand(160, 460)]; let vel = [0, 0]; let z = 0.55; let heading = 90; let bank = 0; let pitch = -8; let air = 1; // air: 1 flying, ~0 sitting
     let mode = 'fly'; let flight = null; let restUntil = 0; let restTurn = 0; let prevZ = z; let lastHeading = heading;
     let last = []; let now = 0; let nextGlide = rand(1.2, 2.6); let glideUntil = 0; let raf = 0; let prev = performance.now();
 
@@ -140,40 +143,47 @@ export default function Butterfly() {
 
     startFlight();
     const frame = (nowMs) => {
-      const dt = Math.min(0.05, (nowMs - prev) / 1000); prev = nowMs; now += dt;
+      const dt = Math.min(0.04, (nowMs - prev) / 1000); prev = nowMs; now += dt;
+      let bobY = 0; let bobX = 0;
       if (mode === 'rest') {
         air += (0.12 - air) * Math.min(1, dt * 4);
         if (restTurn !== 0) { const step = restTurn * Math.min(1, dt * 1.2); heading += step; restTurn -= step; if (Math.abs(restTurn) < 0.3) restTurn = 0; }
         else if (Math.random() < dt * 0.25) restTurn = rand(-35, 35);
         bank += (0 - bank) * Math.min(1, dt * 5); pitch += (-6 - pitch) * Math.min(1, dt * 4);
+        vel = [0, 0];
         if (now >= restUntil) startFlight();
       } else {
         air += (1 - air) * Math.min(1, dt * 3);
         flight.t += dt;
         const u = Math.min(1, flight.t / flight.dur);
-        const g = easeSine(u);
-        const wob = Math.sin(u * Math.PI); // wobble fades near take-off and landing
-        const at = (gg, tt) => {
-          const o = along(gg);
-          return { p: [o.p[0] + (Math.sin(tt * 5.5 + flight.phase) * 9 + Math.sin(tt * 1.3) * 14) * wob, o.p[1] + (Math.sin(tt * 19 + flight.phase) * 5 + Math.sin(tt * 3.1) * 8) * wob], z: o.z + Math.sin(tt * 2.1 + flight.phase) * 0.03 * wob };
-        };
-        const a1 = at(g, flight.t), a0 = at(easeSine(Math.max(0, (flight.t - 0.05) / flight.dur)), flight.t - 0.05);
-        const vx = a1.p[0] - a0.p[0], vy = a1.p[1] - a0.p[1];
-        if (Math.hypot(vx, vy) > 0.05) {
-          const want = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
+        // a lead point travels the path, speeding up and slowing down gently; the butterfly is pulled after it with a little
+        // inertia, so it swings through the curves and glides instead of following a rigid track
+        const lead = along(easeSine(u)), lead2 = along(easeSine(Math.min(1, u + 0.02)));
+        const lvx = (lead2.p[0] - lead.p[0]) / (0.02 * flight.dur), lvy = (lead2.p[1] - lead.p[1]) / (0.02 * flight.dur);
+        const K = 13, C = 6.2;
+        for (const i of [0, 1]) { const acc = (lead.p[i] - pos[i]) * K + ((i ? lvy : lvx) - vel[i]) * C; vel[i] += acc * dt; pos[i] += vel[i] * dt; }
+        z += (lead.z - z) * Math.min(1, dt * 3.2);
+        z = Math.max(0.05, Math.min(1, z));
+        const speed = Math.hypot(vel[0], vel[1]);
+        if (speed > 12) {
+          const want = (Math.atan2(vel[1], vel[0]) * 180) / Math.PI + 90;
           const d = ((want - heading + 540) % 360) - 180;
-          heading += d * Math.min(1, dt * 7);
+          heading += d * Math.min(1, dt * 4.5);
         }
-        pos = a1.p; z = Math.max(0.05, Math.min(1, a1.z));
+        // the beat of the wings lifts the body a little with every stroke; between beats it rises and sinks in long, easy undulations
+        const fl = Math.min(1, speed / 90) * Math.sin(u * Math.PI * 0.999 + 0.0001) ** 0.35;
+        bobY = (Math.sin(now * 2 * Math.PI * 4.5) * 1.7 + Math.sin(now * 2 * Math.PI * 1.6 + flight.phase) * 8) * fl;
+        bobX = Math.sin(now * 2 * Math.PI * 1.1 + flight.phase * 1.7) * 6 * fl;
         // lean into turns, tip the nose toward us as it comes closer and away as it recedes
         const turn = (heading - lastHeading) / Math.max(dt, 0.001);
-        bank += (Math.max(-42, Math.min(42, -turn * 0.16)) - bank) * Math.min(1, dt * 6);
+        bank += (Math.max(-42, Math.min(42, -turn * 0.16)) - bank) * Math.min(1, dt * 5);
         const dz = (z - prevZ) / Math.max(dt, 0.001);
-        pitch += (Math.max(-34, Math.min(30, -10 - dz * 70)) - pitch) * Math.min(1, dt * 5);
+        pitch += (Math.max(-34, Math.min(30, -10 - dz * 70)) - pitch) * Math.min(1, dt * 4);
         if (now > nextGlide) { glideUntil = now + rand(0.35, 0.6); nextGlide = now + rand(1.3, 3); }
         el.dataset.glide = now < glideUntil && u < 0.85 ? '1' : '0';
-        if (u > 0.86 && mode !== 'land') set('land');
-        if (u >= 1) { set('rest'); el.dataset.glide = '0'; restUntil = now + rand(4, 10); }
+        if (u > 0.82 && mode !== 'land') set('land');
+        // touchdown: once the path is finished, ease into the exact landing spot, then sit
+        if (u >= 1 && Math.hypot(pos[0] - lead.p[0], pos[1] - lead.p[1]) < 2.5 && speed < 22) { pos = [lead.p[0], lead.p[1]]; set('rest'); el.dataset.glide = '0'; restUntil = now + rand(4, 10); }
       }
       lastHeading = heading; prevZ = z;
       // depth: nearer = bigger, a touch softer (out of focus) and its shadow falls further behind; far = smaller, hazier
@@ -185,7 +195,7 @@ export default function Butterfly() {
       el.style.setProperty('--bf-sb', `${(0.2 + 1.5 * z * air).toFixed(3)}cqw`);
       el.style.setProperty('--bf-sa', `${(0.62 - 0.28 * z * air).toFixed(3)}`);
       el.style.opacity = String(0.8 + 0.2 * z);
-      el.style.transform = `translate(${pos[0] * scale - bw / 2}px, ${pos[1] * scale - bw / 2}px) scale(${sc.toFixed(3)})`;
+      el.style.transform = `translate(${(pos[0] + bobX) * scale - bw / 2}px, ${(pos[1] + bobY) * scale - bw / 2}px) scale(${sc.toFixed(3)})`;
       rig.style.transform = `rotateZ(${heading.toFixed(1)}deg) rotateX(${pitch.toFixed(1)}deg) rotateY(${bank.toFixed(1)}deg)`;
       raf = requestAnimationFrame(frame);
     };
@@ -199,24 +209,27 @@ export default function Butterfly() {
       <div className="butterfly__persp">
         <div className="butterfly__rig" ref={rigRef}>
           {/* three separate layers, so the wings can hinge on the body and flap in real 3D */}
-          <svg className="butterfly__part butterfly__wing butterfly__wing--l" viewBox="0 0 200 200"><g transform="translate(200 0) scale(-1 1)"><Wing grad={grad} hair={hair} /></g></svg>
-          <svg className="butterfly__part butterfly__wing butterfly__wing--r" viewBox="0 0 200 200"><Wing grad={grad} hair={hair} /></svg>
+          <svg className="butterfly__part butterfly__wing butterfly__wing--l" viewBox="0 0 200 200"><g transform="translate(200 0) scale(-1 1)"><Wing grad={grad} hair={hair} sheen={sheen} /></g></svg>
+          <svg className="butterfly__part butterfly__wing butterfly__wing--r" viewBox="0 0 200 200"><Wing grad={grad} hair={hair} sheen={sheen} /></svg>
           <svg className="butterfly__part butterfly__body" viewBox="0 0 200 200">
             <defs>
               <radialGradient id={grad} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="104">
-                <stop offset="0" stopColor="#b3430a" /><stop offset=".3" stopColor="#dd640e" /><stop offset=".75" stopColor="#f08a1d" /><stop offset="1" stopColor="#f6aa3c" />
+                <stop offset="0" stopColor="#8a5a06" /><stop offset=".3" stopColor="#c8901a" /><stop offset=".72" stopColor="#efc24a" /><stop offset="1" stopColor="#fbe59a" />
               </radialGradient>
               <radialGradient id={hair} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="34">
-                <stop offset="0" stopColor="#1c0d03" stopOpacity=".75" /><stop offset="1" stopColor="#1c0d03" stopOpacity="0" />
+                <stop offset="0" stopColor="#3a2204" stopOpacity=".7" /><stop offset="1" stopColor="#3a2204" stopOpacity="0" />
               </radialGradient>
+              <linearGradient id={sheen} gradientUnits="userSpaceOnUse" x1="110" y1="30" x2="180" y2="150">
+                <stop offset="0" stopColor="#fff7d6" stopOpacity=".55" /><stop offset=".45" stopColor="#fff7d6" stopOpacity="0" /><stop offset="1" stopColor="#fff7d6" stopOpacity=".25" />
+              </linearGradient>
             </defs>
-            <ellipse cx="100" cy="132" rx="3.8" ry="25" fill="#1b120a" />
-            <g stroke="#3a2a1a" strokeWidth=".7" opacity=".7"><path d="M96.5 120h7M96.3 128h7.4M96.3 136h7.4M96.8 144h6.4" /></g>
-            <ellipse cx="100" cy="99" rx="6" ry="15" fill="#1b120a" />
-            <circle cx="100" cy="78" r="4.7" fill="#1b120a" />
+            <ellipse cx="100" cy="132" rx="3.8" ry="25" fill="#4a3008" />
+            <g stroke="#7a5412" strokeWidth=".7" opacity=".7"><path d="M96.5 120h7M96.3 128h7.4M96.3 136h7.4M96.8 144h6.4" /></g>
+            <ellipse cx="100" cy="99" rx="6" ry="15" fill="#4a3008" />
+            <circle cx="100" cy="78" r="4.7" fill="#4a3008" />
             <g fill="#fff" opacity=".9"><circle cx="96.5" cy="92" r="1.1" /><circle cx="103.5" cy="92" r="1.1" /><circle cx="97" cy="100" r="1" /><circle cx="103" cy="100" r="1" /><circle cx="97.5" cy="76.5" r=".9" /><circle cx="102.5" cy="76.5" r=".9" /></g>
-            <g fill="none" stroke="#1b120a" strokeWidth="1.3" strokeLinecap="round"><path d="M98.6 74.5C93 62 88 50 80 40" /><path d="M101.4 74.5C107 62 112 50 120 40" /></g>
-            <circle cx="79.5" cy="39.5" r="2.1" fill="#1b120a" /><circle cx="120.5" cy="39.5" r="2.1" fill="#1b120a" />
+            <g fill="none" stroke="#4a3008" strokeWidth="1.3" strokeLinecap="round"><path d="M98.6 74.5C93 62 88 50 80 40" /><path d="M101.4 74.5C107 62 112 50 120 40" /></g>
+            <circle cx="79.5" cy="39.5" r="2.1" fill="#4a3008" /><circle cx="120.5" cy="39.5" r="2.1" fill="#4a3008" />
           </svg>
         </div>
       </div>

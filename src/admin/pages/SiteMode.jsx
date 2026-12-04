@@ -74,6 +74,16 @@ export default function SiteMode() {
         </Card>
       )}
 
+      <Card className="sc-mt">
+        <CardHeader title="Butterfly" description="A golden butterfly that flies around the notice page, lands on the phone, table and leaves, then takes off again. It is never shown on phones." />
+        <div className="sc-form">
+          <label className="sc-check">
+            <input type="checkbox" checked={s.butterfly !== false} disabled={!admin} onChange={(e) => { setState((x) => ({ ...x, saved: false })); setS({ ...s, butterfly: e.target.checked }); }} />
+            Show the butterfly on the Coming soon, Maintenance and Suspended pages
+          </label>
+        </div>
+      </Card>
+
       <p className="sc-mt"><small>
         Search engines are told to stay away while the site is not live. Pages already stored by a visitor’s browser switch within a moment of their next visit.
         {s.updatedAt && ` Last changed ${formatDate(s.updatedAt)}${s.updatedBy ? ` by ${s.updatedBy}` : ''}.`}

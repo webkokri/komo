@@ -24,7 +24,8 @@ export function cleanMode(input = {}) {
       date: /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$/.test(clip(n.date, 20)) ? clip(n.date, 20) : '',
     };
   }
-  return { mode, notices, showContact: input.showContact !== false };
+  // the butterfly that flies around the notice page: on unless an admin switches it off
+  return { mode, notices, showContact: input.showContact !== false, butterfly: input.butterfly !== false };
 }
 
 export async function readMode() {
@@ -46,4 +47,4 @@ export async function writeMode(input, user) {
 /** What visitors may see: only the active notice. */
 export const publicMode = (m) => (m.mode === 'live'
   ? { mode: 'live' }
-  : { mode: m.mode, showContact: m.showContact, ...m.notices[m.mode], updatedAt: m.updatedAt });
+  : { mode: m.mode, showContact: m.showContact, butterfly: m.butterfly, ...m.notices[m.mode], updatedAt: m.updatedAt });

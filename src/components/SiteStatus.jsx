@@ -143,7 +143,7 @@ export default function SiteStatus({ info }) {
         <h1 className="scene__title" aria-label={info.title} style={{ '--fs': size(info.title, 3.3, 1.6, 9), '--len': info.title.length }}>{letters(info.title, START, stepT)}</h1>
         <p className="scene__sub" aria-label={info.message} style={{ '--fs': size(info.message, 1.5, 0.9, 14), '--len': info.message.length }}>{letters(info.message, subFrom, stepS)}</p>
 
-        <Butterfly />
+        {info.butterfly !== false && <Butterfly />}
         <div className="scene__extra" style={{ '--d': `${doneAt.toFixed(2)}s` }}>
           {date && <p>{info.mode === 'coming-soon' ? 'Opening' : 'Expected back'} · <strong>{date}</strong></p>}
           {hasContact && (
