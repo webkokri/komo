@@ -4,6 +4,9 @@ import { pool } from './db.js';
 // Stored as one JSON row in komorebi_settings so it survives redeploys and works on serverless hosting.
 export const MODES = ['live', 'coming-soon', 'maintenance', 'suspended'];
 
+// The look of the Coming soon page: the telephone that rings, or an invitation that opens on the table.
+export const TEMPLATES = ['phone', 'invitation'];
+
 export const DEFAULT_NOTICES = {
   'coming-soon': { title: 'Welcome', message: 'Coming soon', date: '' },
   maintenance: { title: 'Maintenance', message: 'We will be back shortly', date: '' },
@@ -25,7 +28,8 @@ export function cleanMode(input = {}) {
     };
   }
   // the butterfly that flies around the notice page: on unless an admin switches it off
-  return { mode, notices, showContact: input.showContact !== false, butterfly: input.butterfly !== false };
+  const template = TEMPLATES.includes(input.template) ? input.template : TEMPLATES[0];
+  return { mode, notices, template, showContact: input.showContact !== false, butterfly: input.butterfly !== false };
 }
 
 export async function readMode() {
@@ -47,4 +51,4 @@ export async function writeMode(input, user) {
 /** What visitors may see: only the active notice. */
 export const publicMode = (m) => (m.mode === 'live'
   ? { mode: 'live' }
-  : { mode: m.mode, showContact: m.showContact, butterfly: m.butterfly, ...m.notices[m.mode], updatedAt: m.updatedAt });
+  : { mode: m.mode, template: m.template, showContact: m.showContact, butterfly: m.butterfly, ...m.notices[m.mode], updatedAt: m.updatedAt });

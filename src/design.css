@@ -348,6 +348,19 @@ body, .hero, .section--sand { background: var(--paper); }
   54% { transform: rotate(-.9deg); } 58% { transform: rotate(.9deg); }
 }
 
+/* the invitation (the other Coming soon template) lies on the glass top where the telephone would stand.
+   Four layers share one frame: inside, card, top flap, lace front. The flap lifts toward the viewer and vanishes edge-on, then the card slides up out of the envelope. */
+.scene__env { position: absolute; left: 42.9%; top: 38.4%; width: 14.2%; aspect-ratio: 1090 / 850; filter: drop-shadow(.1cqw .25cqw .3cqw rgba(0, 0, 0, .55)); user-select: none; }
+.env__stack { position: absolute; inset: 0; perspective: 40cqw; }
+.env__stack img, .env__clip { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the card only ever shows above the envelope or inside its opening, never outside its sides or below it */
+.env__clip { clip-path: polygon(.9% -52%, 81.1% -52%, 81.1% 12.9%, 98.2% 82.8%, 98.1% 85.3%, 20.3% 98.7%, 19.1% 98.5%, 14.6% 82.4%, 7.8% 50.6%, 1.2% 22.2%); }
+.env__shadow { position: absolute; left: 6%; bottom: -2.5%; width: 94%; height: 13%; border-radius: 50%; transform: rotate(-7deg); background: radial-gradient(ellipse at center, rgba(0, 0, 0, .6) 0%, rgba(0, 0, 0, .32) 45%, transparent 72%); filter: blur(5px); }
+.env__letter { transform: translateY(30.6%); transition: transform 2.2s cubic-bezier(.22, .7, .25, 1) 1s; }
+.scene__env.is-open .env__letter { transform: translateY(0); }
+.env__flap { transform-origin: 41% 17.6%; backface-visibility: hidden; transform: rotate(-5.2deg) rotateX(0deg) rotate(5.2deg); transition: transform 1.5s cubic-bezier(.45, .05, .35, 1), opacity .2s linear 1.3s; }
+.scene__env.is-open .env__flap { transform: rotate(-5.2deg) rotateX(96deg) rotate(5.2deg); opacity: 0; }
+
 /* the wording floats above the table like a faint fog: pale, glowing, a little soft */
 .scene__fog { position: absolute; left: 50%; top: 5%; width: min(64cqw, 130vw); height: 26%; transform: translateX(-50%); pointer-events: none; opacity: 0;
   background:
@@ -387,6 +400,7 @@ body, .hero, .section--sand { background: var(--paper); }
 }
 @media (prefers-reduced-motion: reduce) {
   .scene__phone.is-ringing .scene__handset { animation: none; }
+  .env__letter, .env__flap { transition: none; }
   .lamp::before, .lamp::after { animation: none; }
   .lamp::after { opacity: 0; }
   .is-ready .ch, .is-ready .scene__extra { animation: none; opacity: 1; }

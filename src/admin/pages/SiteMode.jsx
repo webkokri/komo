@@ -10,6 +10,11 @@ const MODES = [
   { key: 'suspended', label: 'Suspended', tone: 'red', text: 'Visitors see that the site is unavailable. The contact form is paused.' },
 ];
 
+const TEMPLATES = [
+  { key: 'phone', label: 'Telephone', text: 'A gold telephone stands on the table and rings every few seconds.' },
+  { key: 'invitation', label: 'Invitation', text: 'A sealed envelope lies on the table. Three seconds after the page loads it opens and the card slides up with “INVITED”.' },
+];
+
 export default function SiteMode() {
   const { user } = useAuth();
   const [s, setS] = useState(null);
@@ -54,6 +59,20 @@ export default function SiteMode() {
           ))}
         </div>
       </Card>
+
+      {s.mode === 'coming-soon' && (
+        <Card className="sc-mt">
+          <CardHeader title="Template" description="How the Coming soon page looks. Both keep the same room, table, lamps and wording." />
+          <div className="sc-form">
+            {TEMPLATES.map((t) => (
+              <label key={t.key} className={cx('sc-modeopt', (s.template || 'phone') === t.key && 'is-on')}>
+                <input type="radio" name="template" value={t.key} checked={(s.template || 'phone') === t.key} disabled={!admin} onChange={() => { setState((x) => ({ ...x, saved: false })); setS({ ...s, template: t.key }); }} />
+                <span><strong>{t.label}</strong><small>{t.text}</small></span>
+              </label>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {s.mode !== 'live' && (
         <Card className="sc-mt">

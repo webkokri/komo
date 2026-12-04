@@ -6,6 +6,10 @@ import SCENE from '../assets/welcome/welcome-scene.jpg';
 import TABLE from '../assets/welcome/welcome-table.webp';
 import PHONE from '../assets/welcome/welcome-phone.webp';
 import HANDSET from '../assets/welcome/welcome-handset.webp';
+import INVITE_BACK from '../assets/welcome/invite-back.webp';
+import INVITE_LETTER from '../assets/welcome/invite-letter.webp';
+import INVITE_FLAP from '../assets/welcome/invite-flap.webp';
+import INVITE_FRONT from '../assets/welcome/invite-front.webp';
 
 const KEY = 'kmb-site-mode';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { mode: 'live' }; } catch { return { mode: 'live' }; } };
@@ -72,6 +76,25 @@ function letters(text, from, step) {
   ]);
 }
 
+// The invitation on the table is the supplied envelope, cut into four layers that stack exactly: the inside, the card, the top flap, the lace front.
+// Three seconds after the scene has appeared the flap lifts away and the card slides up out of the envelope until INVITED shows.
+const OPEN_AFTER = 3000;
+const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_FRONT];
+
+function Invitation({ open }) {
+  return (
+    <div className={`scene__env ${open ? 'is-open' : ''}`} aria-hidden="true">
+      <span className="env__shadow" />
+      <div className="env__stack">
+        <img className="env__back" src={INVITE_BACK} width="1000" height="780" alt="" decoding="async" />
+        <div className="env__clip"><img className="env__letter" src={INVITE_LETTER} width="1000" height="780" alt="" decoding="async" /></div>
+        <img className="env__flap" src={INVITE_FLAP} width="1000" height="780" alt="" decoding="async" />
+        <img className="env__front" src={INVITE_FRONT} width="1000" height="780" alt="" decoding="async" />
+      </div>
+    </div>
+  );
+}
+
 /** What visitors see instead of the website while it is not live. */
 export default function SiteStatus({ info }) {
   const { get } = useCms();
@@ -79,6 +102,8 @@ export default function SiteStatus({ info }) {
   const word = get('global.header.logoWord') || 'KOMOREBI';
   const [ready, setReady] = useState(false);
   const [ringing, setRinging] = useState(false);
+  const [open, setOpen] = useState(false);
+  const invite = info.mode === 'coming-soon' && info.template === 'invitation'; // the other Coming soon template
 
   // Search engines should not index a closed site.
   useEffect(() => {
@@ -98,13 +123,21 @@ export default function SiteStatus({ info }) {
   useEffect(() => {
     let alive = true;
     const load = (src) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = src; });
-    Promise.all([load(SCENE), load(TABLE), load(PHONE), load(HANDSET), document.fonts?.ready]).then(() => alive && setReady(true));
+    Promise.all([load(SCENE), load(TABLE), ...(invite ? INVITE : [PHONE, HANDSET]).map(load), document.fonts?.ready]).then(() => alive && setReady(true));
     return () => { alive = false; };
-  }, []);
+  }, [invite]);
+
+  // The envelope opens 3 s after everything has loaded (at once for people who prefer no motion).
+  useEffect(() => {
+    if (!invite || !ready) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { setOpen(true); return undefined; }
+    const t = setTimeout(() => setOpen(true), OPEN_AFTER);
+    return () => clearTimeout(t);
+  }, [invite, ready]);
 
   // The telephone rings 5 s after the page has loaded, for 5 s, rests for 5 s, and keeps going.
   useEffect(() => {
-    if (!ready || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (invite || !ready || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     let on = false;
     const first = setTimeout(() => {
       on = true; setRinging(true);
@@ -112,7 +145,7 @@ export default function SiteStatus({ info }) {
     }, 5000);
     let timer;
     return () => { clearTimeout(first); clearInterval(timer); setRinging(false); };
-  }, [ready]);
+  }, [ready, invite]);
 
   const stepT = Math.min(0.17, 1.5 / Math.max(1, info.title.length));
   const subFrom = START + info.title.length * stepT + 0.25;
@@ -134,11 +167,13 @@ export default function SiteStatus({ info }) {
           {FEET.map(([x, y, o], i) => <span key={i} className="foot" style={{ left: `${x}%`, top: `${y}%`, opacity: o }} />)}
           <img src={TABLE} width="1000" height="1139" alt="" decoding="async" />
         </div>
-        {/* the telephone is two layers so that only the handset shakes when it rings */}
-        <div className={`scene__phone ${ringing ? 'is-ringing' : ''}`} aria-hidden="true">
-          <img className="scene__phone-body" src={PHONE} width="700" height="635" alt="" decoding="async" />
-          <img className="scene__handset" src={HANDSET} width="700" height="635" alt="" decoding="async" />
-        </div>
+        {invite ? <Invitation open={open} /> : (
+          // the telephone is two layers so that only the handset shakes when it rings
+          <div className={`scene__phone ${ringing ? 'is-ringing' : ''}`} aria-hidden="true">
+            <img className="scene__phone-body" src={PHONE} width="700" height="635" alt="" decoding="async" />
+            <img className="scene__handset" src={HANDSET} width="700" height="635" alt="" decoding="async" />
+          </div>
+        )}
         <div className="scene__fog" aria-hidden="true" style={{ '--sd': `${Math.max(0, START - 0.5).toFixed(2)}s`, '--st': `${(doneAt - START + 2.2).toFixed(2)}s` }} />
         <h1 className="scene__title" aria-label={info.title} style={{ '--fs': size(info.title, 3.3, 1.6, 9), '--len': info.title.length }}>{letters(info.title, START, stepT)}</h1>
         <p className="scene__sub" aria-label={info.message} style={{ '--fs': size(info.message, 1.5, 0.9, 14), '--len': info.message.length }}>{letters(info.message, subFrom, stepS)}</p>

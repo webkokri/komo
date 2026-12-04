@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { importDiskUploads, migrate, pool } from './db.js';
 import { clearSession, rateLimit, readSession, requireEditor, setSession } from './session.js';
 import * as cms from './cms.js';
-import { publicMode, readMode, writeMode } from './mode.js';
+import { TEMPLATES, publicMode, readMode, writeMode } from './mode.js';
 import { GLOBAL } from '../../src/cms/defaults.js';
 import { buildLlms, buildLlmsFull, buildRobots, buildSitemap, withSeoDefaults } from '../../src/cms/seo.js';
 
@@ -127,6 +127,7 @@ api.get('/admin/site-mode', requireEditor, wrap(async (req, res) => {
 
 api.put('/admin/site-mode', requireEditor, adminOnly, wrap(async (req, res) => {
   if (req.body?.mode && !['live', 'coming-soon', 'maintenance', 'suspended'].includes(req.body.mode)) return res.status(400).json({ error: 'Unknown mode.' });
+  if (req.body?.template && !TEMPLATES.includes(req.body.template)) return res.status(400).json({ error: 'Unknown template.' });
   res.json({ settings: await writeMode(req.body, req.user) });
 }));
 
