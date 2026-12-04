@@ -87,10 +87,10 @@ function letters(text, from, step) {
 const OPEN_AFTER = 3000;
 const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_SHADE, INVITE_FRONT, INVITE_GEM];
 
-// The crystal that rests behind the envelope. Now and then a facet catches the light (x, y = where, as a share of the stone; t = seconds between glints; o = offset).
+// The crystal that rests behind the envelope. Now and then a facet catches the light (x, y = where, as a share of the stone; t = seconds between flashes; o = offset).
 const GLINTS = [
-  { x: 12, y: 30, t: 7.3, o: 1.1 }, { x: 25, y: 29, t: 9.1, o: 4.6 }, { x: 43, y: 41, t: 8.2, o: 2.4 },
-  { x: 51, y: 61, t: 10.4, o: 6.8 }, { x: 45, y: 11, t: 11.3, o: 3.5 }, { x: 38, y: 86, t: 8.8, o: 7.7 },
+  { x: 45, y: 19, t: 4.3, o: 0.8 }, { x: 35, y: 34, t: 5.6, o: 2.9 }, { x: 19, y: 23, t: 3.7, o: 1.6 },
+  { x: 55, y: 26, t: 6.4, o: 4.2 }, { x: 28, y: 43, t: 4.9, o: 3.4 }, { x: 50, y: 40, t: 5.2, o: 0.2 },
 ];
 
 function Invitation({ open }) {
