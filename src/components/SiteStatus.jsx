@@ -20,14 +20,18 @@ const remember = (m) => { try { localStorage.setItem(KEY, JSON.stringify(m)); } 
  * does not flash its pages, then checks again on load and whenever the tab becomes visible.
  */
 export function useSiteMode() {
-  const [mode, setMode] = useState(read);
+  // `pending` stays true until the API has answered, so the real website is never drawn before we know it is open.
+  const [mode, setMode] = useState(() => ({ ...read(), pending: true }));
   useEffect(() => {
     let alive = true;
-    const check = () => getSiteMode().then((m) => { if (alive) { remember(m); setMode(m); } }).catch(() => {}); // API down: keep what we know
+    const give = setTimeout(() => alive && setMode((m) => ({ ...m, pending: false })), 4000); // API unreachable: carry on with what we know
+    const check = () => getSiteMode()
+      .then((m) => { if (alive) { remember(m); setMode({ ...m, pending: false }); } })
+      .catch(() => { if (alive) setMode((m) => ({ ...m, pending: false })); }); // API down: keep what we know
     check();
     const onShow = () => { if (document.visibilityState === 'visible') check(); };
     document.addEventListener('visibilitychange', onShow);
-    return () => { alive = false; document.removeEventListener('visibilitychange', onShow); };
+    return () => { alive = false; clearTimeout(give); document.removeEventListener('visibilitychange', onShow); };
   }, []);
   return mode;
 }

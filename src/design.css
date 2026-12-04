@@ -407,3 +407,7 @@ body, .hero, .section--sand { background: var(--paper); }
 }
 .mode-banner { position: fixed; z-index: 9999; left: 0; right: 0; bottom: 0; padding: 10px 16px; background: #1d2a1d; color: #fff; font-size: 13px; text-align: center; }
 .mode-banner a { color: #e9d59a; margin-left: 10px; }
+
+/* shown for the moment before we know whether the site is open */
+.site-wait { position: fixed; inset: 0; }
+.site-wait.is-closed { background: #0d140b; }

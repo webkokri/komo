@@ -22,6 +22,9 @@ export default function App() {
     if (!location.hash) scrollToTop();
   }, [location.pathname, location.hash]);
 
+  // Until the API has said whether the site is open, show nothing but the dark backdrop the notice pages use: the real pages must never flash.
+  if (site.pending && !user) return <div className={`site-wait ${site.mode !== 'live' ? 'is-closed' : ''}`} aria-hidden="true" />;
+
   // Not live: visitors get the notice. Signed-in editors keep the real site (and a banner), so they can keep working.
   const closed = site.mode !== 'live';
   if (closed && !user) return <><ThemeStyle />{sessionReady ? <SiteStatus info={site} /> : null}</>;
