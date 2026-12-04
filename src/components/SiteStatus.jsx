@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { getSiteMode } from '../cms/api.js';
 import { useCms } from '../cms/store.jsx';
+import SCENE from '../assets/welcome/welcome-scene.jpg';
+import TABLE from '../assets/welcome/welcome-table.webp';
+import PHONE from '../assets/welcome/welcome-phone.webp';
+import HANDSET from '../assets/welcome/welcome-handset.webp';
 
 const KEY = 'kmb-site-mode';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { mode: 'live' }; } catch { return { mode: 'live' }; } };
@@ -32,10 +36,7 @@ const when = (iso) => {
 };
 
 // The scene is the supplied artwork (1672 × 941) with its logo and wording lifted off, plus the supplied gold table and telephone.
-const SCENE = '/decor/welcome-scene.jpg';
-const TABLE = '/decor/welcome-table.webp';
-const PHONE = '/decor/welcome-phone.webp';
-const HANDSET = '/decor/welcome-handset.webp';
+// The pictures are imported (see the top), so each gets a file name that changes whenever the picture does and no cache can serve an old one.
 const FONT = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap';
 
 // The lights in the artwork (x, y in its 1672 × 941 pixels, r = reach, k = how deeply it dims, t = seconds per cycle, o = offset).
