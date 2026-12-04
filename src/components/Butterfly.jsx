@@ -6,17 +6,18 @@ import { useEffect, useId, useRef, useState } from 'react';
 const W = 1672;
 const H = 941;
 
-// Places it likes to land: the telephone, the table rim, the pedestals, the crystals, the vase, leaves and the lanterns.
+// Places it likes to land, each with its depth in the room (0 = far back, 1 = right in front of the viewer):
+// the telephone and table are mid-room, the pedestals and crystals nearer, the leaves and lanterns far back.
 const PERCHES = [
-  [852, 382], [908, 420], [770, 410], // telephone: handset, shoulder
-  [690, 538], [986, 534], [836, 580], // table rim
-  [62, 714], [160, 716], [116, 540], [205, 642], // left pedestal, crystal, vase
-  [1520, 764], [1580, 592], [1508, 726], // right pedestal, crystal, sphere
-  [300, 158], [432, 58], [250, 262], [560, 42], // leaves on the left
-  [1368, 172], [1398, 332], [1300, 422], [1470, 560], // leaves and lattice on the right
-  [1580, 166], [1626, 312], // under the lanterns
-  [330, 430], [1210, 300], [560, 640], [1130, 660], // plain wall
+  [852, 382, .5], [908, 420, .5], [770, 410, .5], // telephone: handset, shoulder
+  [690, 538, .55], [986, 534, .55], [836, 580, .55], // table rim
+  [62, 714, .8], [160, 716, .8], [116, 540, .78], [205, 642, .7], // left pedestal, crystal, vase
+  [1520, 764, .8], [1580, 592, .78], [1508, 726, .75], // right pedestal, crystal, sphere
+  [300, 158, .2], [432, 58, .2], [250, 262, .22], [560, 42, .18], // leaves on the left
+  [1368, 172, .2], [1398, 332, .22], [1300, 422, .22], // leaves on the right
+  [1580, 166, .3], [1626, 312, .3], // under the lanterns
 ];
+const sizeAt = (z) => 0.35 + 1.5 * z; // the nearer it is, the bigger it looks
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -65,6 +66,7 @@ const PHONE = '(max-width: 767px)';
 
 export default function Butterfly() {
   const ref = useRef(null);
+  const rigRef = useRef(null);
   const [phone, setPhone] = useState(() => window.matchMedia(PHONE).matches);
   useEffect(() => {
     const mq = window.matchMedia(PHONE);
@@ -77,8 +79,8 @@ export default function Butterfly() {
   const hair = `bf-h-${id}`;
 
   useEffect(() => {
-    const el = ref.current;
-    if (phone || !el || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const el = ref.current, rig = rigRef.current;
+    if (phone || !el || !rig || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     const stage = el.parentElement;
     let scale = 1; let bw = 60;
     const measure = () => { scale = stage.clientWidth / W; bw = el.offsetWidth; };
@@ -91,75 +93,100 @@ export default function Butterfly() {
       return sx > 30 && sx < window.innerWidth - 30 && sy > 30 && sy < window.innerHeight - 30;
     };
 
-    let pos = [-90, rand(160, 460)]; let heading = 90; // starts off the left edge, flying in
-    let mode = 'fly'; let flight = null; let restUntil = 0; let restTurn = 0;
+    // position on screen, depth z, and how it is turned: heading (compass), bank (roll into a turn), pitch (nose up or toward us)
+    let pos = [-90, rand(160, 460)]; let z = 0.55; let heading = 90; let bank = 0; let pitch = -8; let air = 1; // air: 1 flying, ~0 sitting
+    let mode = 'fly'; let flight = null; let restUntil = 0; let restTurn = 0; let prevZ = z; let lastHeading = heading;
     let last = []; let now = 0; let nextGlide = rand(1.2, 2.6); let glideUntil = 0; let raf = 0; let prev = performance.now();
 
     const set = (m) => { mode = m; el.dataset.mode = m; };
     const choosePerch = () => {
-      const open = PERCHES.filter((p) => visible(p) && !last.some((l) => l === p));
+      const open = PERCHES.filter((p) => visible(p) && !last.includes(p));
       const p = pick(open.length ? open : PERCHES);
       last = [...last.slice(-3), p];
-      return [p[0] + rand(-8, 8), p[1] + rand(-6, 6)];
+      return { p: [p[0] + rand(-8, 8), p[1] + rand(-6, 6)], z: p[2] };
     };
     const startFlight = () => {
       const target = choosePerch();
-      const stops = [pos];
-      if (Math.random() < 0.45) stops.push([rand(120, W - 120), rand(90, H - 260)]); // a little roaming first
-      if (Math.random() < 0.2) stops.push([rand(120, W - 120), rand(90, H - 260)]);
+      const stops = [{ p: pos, z }];
+      if (Math.random() < 0.8) stops.push({ p: [rand(160, W - 160), rand(110, H - 280)], z: rand(0.12, 0.8) }); // roaming through the room
+      if (Math.random() < 0.38) stops.push({ p: [rand(300, W - 300), rand(260, H - 220)], z: rand(0.92, 1) }); // a swoop close past the viewer
+      if (Math.random() < 0.3) stops.push({ p: [rand(160, W - 160), rand(110, H - 280)], z: rand(0.1, 0.5) }); // and away again
       stops.push(target);
       const segs = [];
       for (let i = 0; i < stops.length - 1; i++) {
         const a = stops[i], b = stops[i + 1];
-        const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-        const nx = -dy / len, ny = dx / len, bow = len * rand(0.18, 0.4) * (Math.random() < 0.5 ? -1 : 1);
+        const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len, bow = len * rand(0.16, 0.38) * (Math.random() < 0.5 ? -1 : 1);
         segs.push({
-          a, b, len,
-          c1: [a[0] + dx * 0.3 + nx * bow, a[1] + dy * 0.3 + ny * bow - rand(0, 50)],
-          c2: [a[0] + dx * 0.7 - nx * bow * 0.7, a[1] + dy * 0.7 - ny * bow * 0.7 - rand(0, 40)],
+          a: a.p, b: b.p, za: a.z, zb: b.z, len: len + Math.abs(b.z - a.z) * 500,
+          c1: [a.p[0] + dx * 0.3 + nx * bow, a.p[1] + dy * 0.3 + ny * bow - rand(0, 50)],
+          c2: [a.p[0] + dx * 0.7 - nx * bow * 0.7, a.p[1] + dy * 0.7 - ny * bow * 0.7 - rand(0, 40)],
         });
       }
-      const total = segs.reduce((s, g) => s + g.len * 1.2, 0);
-      flight = { segs, total, t: 0, dur: Math.max(2.4, total / rand(150, 230)), phase: rand(0, 6.28) };
+      const total = segs.reduce((t, g) => t + g.len * 1.2, 0);
+      flight = { segs, total, t: 0, dur: Math.max(3, total / rand(170, 250)), phase: rand(0, 6.28) };
       set('fly');
     };
-    const along = (g) => { // g = 0..1 of the whole flight
+    const along = (g) => { // g = 0..1 of the whole flight -> position and depth
       let d = g * flight.total;
-      for (const s of flight.segs) { const l = s.len * 1.2; if (d <= l || s === flight.segs[flight.segs.length - 1]) return bez(s.a, s.c1, s.c2, s.b, Math.min(1, d / l)); d -= l; }
-      return flight.segs[flight.segs.length - 1].b;
+      const lastSeg = flight.segs[flight.segs.length - 1];
+      for (const sg of flight.segs) {
+        const l = sg.len * 1.2;
+        if (d <= l || sg === lastSeg) { const v = Math.min(1, d / l); return { p: bez(sg.a, sg.c1, sg.c2, sg.b, v), z: sg.za + (sg.zb - sg.za) * easeSine(v) }; }
+        d -= l;
+      }
+      return { p: lastSeg.b, z: lastSeg.zb };
     };
 
     startFlight();
     const frame = (nowMs) => {
       const dt = Math.min(0.05, (nowMs - prev) / 1000); prev = nowMs; now += dt;
       if (mode === 'rest') {
-        // a pivot or two while it sits
+        air += (0.12 - air) * Math.min(1, dt * 4);
         if (restTurn !== 0) { const step = restTurn * Math.min(1, dt * 1.2); heading += step; restTurn -= step; if (Math.abs(restTurn) < 0.3) restTurn = 0; }
         else if (Math.random() < dt * 0.25) restTurn = rand(-35, 35);
+        bank += (0 - bank) * Math.min(1, dt * 5); pitch += (-6 - pitch) * Math.min(1, dt * 4);
         if (now >= restUntil) startFlight();
       } else {
+        air += (1 - air) * Math.min(1, dt * 3);
         flight.t += dt;
         const u = Math.min(1, flight.t / flight.dur);
         const g = easeSine(u);
         const wob = Math.sin(u * Math.PI); // wobble fades near take-off and landing
         const at = (gg, tt) => {
-          const p = along(gg);
-          return [p[0] + Math.sin(tt * 5.5 + flight.phase) * 9 * wob + Math.sin(tt * 1.3) * 14 * wob, p[1] + Math.sin(tt * 19 + flight.phase) * 5 * wob + Math.sin(tt * 3.1) * 8 * wob];
+          const o = along(gg);
+          return { p: [o.p[0] + (Math.sin(tt * 5.5 + flight.phase) * 9 + Math.sin(tt * 1.3) * 14) * wob, o.p[1] + (Math.sin(tt * 19 + flight.phase) * 5 + Math.sin(tt * 3.1) * 8) * wob], z: o.z + Math.sin(tt * 2.1 + flight.phase) * 0.03 * wob };
         };
-        const p1 = at(g, flight.t), p0 = at(easeSine(Math.max(0, (flight.t - 0.05) / flight.dur)), flight.t - 0.05);
-        const vx = p1[0] - p0[0], vy = p1[1] - p0[1];
+        const a1 = at(g, flight.t), a0 = at(easeSine(Math.max(0, (flight.t - 0.05) / flight.dur)), flight.t - 0.05);
+        const vx = a1.p[0] - a0.p[0], vy = a1.p[1] - a0.p[1];
         if (Math.hypot(vx, vy) > 0.05) {
           const want = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
-          let d = ((want - heading + 540) % 360) - 180;
+          const d = ((want - heading + 540) % 360) - 180;
           heading += d * Math.min(1, dt * 7);
         }
-        pos = p1;
+        pos = a1.p; z = Math.max(0.05, Math.min(1, a1.z));
+        // lean into turns, tip the nose toward us as it comes closer and away as it recedes
+        const turn = (heading - lastHeading) / Math.max(dt, 0.001);
+        bank += (Math.max(-42, Math.min(42, -turn * 0.16)) - bank) * Math.min(1, dt * 6);
+        const dz = (z - prevZ) / Math.max(dt, 0.001);
+        pitch += (Math.max(-34, Math.min(30, -10 - dz * 70)) - pitch) * Math.min(1, dt * 5);
         if (now > nextGlide) { glideUntil = now + rand(0.35, 0.6); nextGlide = now + rand(1.3, 3); }
         el.dataset.glide = now < glideUntil && u < 0.85 ? '1' : '0';
         if (u > 0.86 && mode !== 'land') set('land');
         if (u >= 1) { set('rest'); el.dataset.glide = '0'; restUntil = now + rand(4, 10); }
       }
-      el.style.transform = `translate(${pos[0] * scale - bw / 2}px, ${pos[1] * scale - bw / 2}px) rotate(${heading}deg)`;
+      lastHeading = heading; prevZ = z;
+      // depth: nearer = bigger, a touch softer (out of focus) and its shadow falls further behind; far = smaller, hazier
+      const sc = sizeAt(z);
+      const blur = z > 0.8 ? (z - 0.8) * 9 : z < 0.25 ? (0.25 - z) * 3 : 0;
+      el.style.setProperty('--bf-blur', `${blur.toFixed(2)}px`);
+      el.style.setProperty('--bf-sx', `${((0.1 + 1.0 * z) * air).toFixed(3)}cqw`);
+      el.style.setProperty('--bf-sy', `${((0.18 + 1.6 * z) * air).toFixed(3)}cqw`);
+      el.style.setProperty('--bf-sb', `${(0.2 + 1.5 * z * air).toFixed(3)}cqw`);
+      el.style.setProperty('--bf-sa', `${(0.62 - 0.28 * z * air).toFixed(3)}`);
+      el.style.opacity = String(0.8 + 0.2 * z);
+      el.style.transform = `translate(${pos[0] * scale - bw / 2}px, ${pos[1] * scale - bw / 2}px) scale(${sc.toFixed(3)})`;
+      rig.style.transform = `rotateZ(${heading.toFixed(1)}deg) rotateX(${pitch.toFixed(1)}deg) rotateY(${bank.toFixed(1)}deg)`;
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -169,25 +196,30 @@ export default function Butterfly() {
   if (phone) return null;
   return (
     <div className="butterfly" ref={ref} data-mode="fly" data-glide="0" aria-hidden="true">
-      <svg viewBox="0 0 200 200" width="100%" height="100%">
-        <defs>
-          <radialGradient id={grad} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="104">
-            <stop offset="0" stopColor="#b3430a" /><stop offset=".3" stopColor="#dd640e" /><stop offset=".75" stopColor="#f08a1d" /><stop offset="1" stopColor="#f6aa3c" />
-          </radialGradient>
-          <radialGradient id={hair} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="34">
-            <stop offset="0" stopColor="#1c0d03" stopOpacity=".75" /><stop offset="1" stopColor="#1c0d03" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <g className="butterfly__wing butterfly__wing--l"><g transform="translate(200 0) scale(-1 1)"><Wing grad={grad} hair={hair} /></g></g>
-        <g className="butterfly__wing butterfly__wing--r"><Wing grad={grad} hair={hair} /></g>
-        <ellipse cx="100" cy="132" rx="3.8" ry="25" fill="#1b120a" />
-        <g stroke="#3a2a1a" strokeWidth=".7" opacity=".7"><path d="M96.5 120h7M96.3 128h7.4M96.3 136h7.4M96.8 144h6.4" /></g>
-        <ellipse cx="100" cy="99" rx="6" ry="15" fill="#1b120a" />
-        <circle cx="100" cy="78" r="4.7" fill="#1b120a" />
-        <g fill="#fff" opacity=".9"><circle cx="96.5" cy="92" r="1.1" /><circle cx="103.5" cy="92" r="1.1" /><circle cx="97" cy="100" r="1" /><circle cx="103" cy="100" r="1" /><circle cx="97.5" cy="76.5" r=".9" /><circle cx="102.5" cy="76.5" r=".9" /></g>
-        <g fill="none" stroke="#1b120a" strokeWidth="1.3" strokeLinecap="round"><path d="M98.6 74.5C93 62 88 50 80 40" /><path d="M101.4 74.5C107 62 112 50 120 40" /></g>
-        <circle cx="79.5" cy="39.5" r="2.1" fill="#1b120a" /><circle cx="120.5" cy="39.5" r="2.1" fill="#1b120a" />
-      </svg>
+      <div className="butterfly__persp">
+        <div className="butterfly__rig" ref={rigRef}>
+          {/* three separate layers, so the wings can hinge on the body and flap in real 3D */}
+          <svg className="butterfly__part butterfly__wing butterfly__wing--l" viewBox="0 0 200 200"><g transform="translate(200 0) scale(-1 1)"><Wing grad={grad} hair={hair} /></g></svg>
+          <svg className="butterfly__part butterfly__wing butterfly__wing--r" viewBox="0 0 200 200"><Wing grad={grad} hair={hair} /></svg>
+          <svg className="butterfly__part butterfly__body" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id={grad} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="104">
+                <stop offset="0" stopColor="#b3430a" /><stop offset=".3" stopColor="#dd640e" /><stop offset=".75" stopColor="#f08a1d" /><stop offset="1" stopColor="#f6aa3c" />
+              </radialGradient>
+              <radialGradient id={hair} gradientUnits="userSpaceOnUse" cx="104" cy="104" r="34">
+                <stop offset="0" stopColor="#1c0d03" stopOpacity=".75" /><stop offset="1" stopColor="#1c0d03" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="100" cy="132" rx="3.8" ry="25" fill="#1b120a" />
+            <g stroke="#3a2a1a" strokeWidth=".7" opacity=".7"><path d="M96.5 120h7M96.3 128h7.4M96.3 136h7.4M96.8 144h6.4" /></g>
+            <ellipse cx="100" cy="99" rx="6" ry="15" fill="#1b120a" />
+            <circle cx="100" cy="78" r="4.7" fill="#1b120a" />
+            <g fill="#fff" opacity=".9"><circle cx="96.5" cy="92" r="1.1" /><circle cx="103.5" cy="92" r="1.1" /><circle cx="97" cy="100" r="1" /><circle cx="103" cy="100" r="1" /><circle cx="97.5" cy="76.5" r=".9" /><circle cx="102.5" cy="76.5" r=".9" /></g>
+            <g fill="none" stroke="#1b120a" strokeWidth="1.3" strokeLinecap="round"><path d="M98.6 74.5C93 62 88 50 80 40" /><path d="M101.4 74.5C107 62 112 50 120 40" /></g>
+            <circle cx="79.5" cy="39.5" r="2.1" fill="#1b120a" /><circle cx="120.5" cy="39.5" r="2.1" fill="#1b120a" />
+          </svg>
+        </div>
+      </div>
     </div>
   );
 }
