@@ -9,6 +9,7 @@ import HANDSET from '../assets/welcome/welcome-handset.webp';
 import INVITE_BACK from '../assets/welcome/invite-back.webp';
 import INVITE_LETTER from '../assets/welcome/invite-letter.webp';
 import INVITE_FLAP from '../assets/welcome/invite-flap.webp';
+import INVITE_SHADE from '../assets/welcome/invite-shade.webp';
 import INVITE_FRONT from '../assets/welcome/invite-front.webp';
 
 const KEY = 'kmb-site-mode';
@@ -83,7 +84,7 @@ function letters(text, from, step) {
 // The invitation on the table is the supplied envelope, cut into four layers that stack exactly: the inside, the card, the top flap, the lace front.
 // Three seconds after the scene has appeared the flap lifts away and the card slides up out of the envelope until INVITED shows.
 const OPEN_AFTER = 3000;
-const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_FRONT];
+const INVITE = [INVITE_BACK, INVITE_LETTER, INVITE_FLAP, INVITE_SHADE, INVITE_FRONT];
 
 function Invitation({ open }) {
   return (
@@ -93,6 +94,7 @@ function Invitation({ open }) {
         <img className="env__back" src={INVITE_BACK} width="1000" height="780" alt="" decoding="async" />
         <div className="env__clip"><img className="env__letter" src={INVITE_LETTER} width="1000" height="780" alt="" decoding="async" /></div>
         <img className="env__flap" src={INVITE_FLAP} width="1000" height="780" alt="" decoding="async" />
+        <img className="env__shade" src={INVITE_SHADE} width="1000" height="780" alt="" decoding="async" />
         <img className="env__front" src={INVITE_FRONT} width="1000" height="780" alt="" decoding="async" />
       </div>
     </div>
